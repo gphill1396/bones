@@ -1,6 +1,9 @@
 /* What the Drum charts page does with a pasted backup, copied from its script so the tests can
    hold Bones to it without the page. If Drum charts changes how it reads a backup, change this
-   copy to match and see what Bones has to do about it. Ids are left out: the page makes its own. */
+   copy to match and see what Bones has to do about it. Ids are left out: the page makes its own.
+
+   This is the page's first version. The page has since grown fields Bones does not send and made
+   room for longer notes (2,000 characters) and cues (600), so anything that fits here fits there. */
 
 export const SIGS = {
   "4/4": { beats: 4, steps: 16, group: 4 }, "3/4": { beats: 3, steps: 12, group: 4 }, "2/4": { beats: 2, steps: 8, group: 4 },

@@ -28,7 +28,7 @@ To print today's thought, read this month's file, take `days["YYYY-MM-DD"]` and 
 
 ## Take it to Drum charts
 
-**Copy as a chart** copies the roll as text the Drum charts page accepts: on its Your songs page, open "Bring charts in from a backup", paste, and press "Add these charts". The structure becomes the sections, the starting groove's grid goes on the first one, and the feel, rule, layer and tonal seed go in the notes. A single groove can be copied the same way from the groove bank or from a groove day.
+**Copy as a chart** copies the roll as text the Drum charts page accepts: on its Your songs page, open "Bring charts in from a backup", paste, and press "Add these charts". The structure becomes the sections, the starting groove's grid goes on the first one, and the feel, rule, layer and tonal seed go in the notes. A structure written in letters or numerals (A B C B A, or I to V) keeps them as the chart's rehearsal marks. A single groove can be copied the same way from the groove bank or from a groove day.
 
 Nothing is sent anywhere: the text goes on the clipboard and you paste it. Where Drum charts can't hold something (free time, 7/4, 11/8, ghost notes, open hats), Bones says so before you copy and writes it into the chart's notes.
 

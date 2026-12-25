@@ -5,17 +5,13 @@ import { GROOVES, groovesFor, grooveById } from "../src/grooves.js";
 import { rollAll, NO_LOCKS, totalBars } from "../src/roll.js";
 import { seeded } from "../src/rng.js";
 import {
-  CHART_SIGS, CHART_LIMITS, chartGrid, chartCue, chartTempo, pulseTempo, chartSig, chartNotices,
+  CHART_SIGS, CHART_LIMITS, chartGrid, chartCue, chartTempo, pulseTempo, chartSig, chartNotices, chartMarks,
   songFromRoll, songFromGroove, backupText, chartSeconds, rollSeconds,
 } from "../src/drumcharts.js";
 import { SIGS, tidy, paste, seconds } from "./helpers/drumcharts-page.js";
 
-/** What Drum charts would hold after taking a song in, without the mark it adds to every section. */
-const taken = (song) => {
-  const t = tidy(song);
-  t.sections.forEach((s) => delete s.mark);
-  return t;
-};
+/** What Drum charts would hold after taking a song in. */
+const taken = (song) => tidy(song);
 
 const everyRoll = () => {
   const out = [];
@@ -113,12 +109,27 @@ test("every roll Bones can make goes into Drum charts whole: nothing cut, nothin
     assert.deepEqual(taken(song), song, label);
     assert.equal(song.sections.length, roll.structure.map.length, label);
     assert.deepEqual(song.sections.map((s) => [s.name, s.bars]), roll.structure.map, label);
+    assert.deepEqual(song.sections.map((s) => s.mark), chartMarks(roll.structure), label);
     assert.equal(song.sections.reduce((n, s) => n + s.bars, 0), totalBars(roll.structure), label);
     assert.ok(song.sections.slice(1).every((s) => s.cue === "" && s.groove === null), label);
     assert.ok(song.notes.includes(roll.rule), label);
     assert.ok(song.notes.includes(roll.tonal), label);
     if (roll.groove) assert.ok(song.sections[0].cue.startsWith(roll.groove.name), label);
     else assert.equal(song.sections[0].cue, "", label);
+  }
+});
+
+test("a structure written in letters or numerals keeps them as rehearsal marks; any other is left for Drum charts to letter", () => {
+  const named = (name) => STRUCTURES.find((s) => s.name === name);
+  assert.deepEqual(chartMarks(named("Palindrome")), ["A", "B", "C", "B", "A"]);
+  assert.deepEqual(chartMarks(named("AABA")), ["A", "A", "B", "A"]);
+  assert.deepEqual(chartMarks(named("Short and mean")), ["Hit", "A", "B", "A", "Out"]);
+  assert.deepEqual(chartMarks(named("Standard pop")), ["", "", "", "", "", "", ""]);
+  assert.deepEqual(chartMarks(named("Through-composed")), ["I", "II", "III", "IV", "V"], "numerals count: I and V are single letters");
+  assert.deepEqual(chartMarks(named("Loop and evolve")), ["", "", "", "", ""]);
+  assert.deepEqual(chartMarks({ map: [["A", 8], ["Long name", 8]] }), ["A", ""], "a name too long for a mark is left to Drum charts");
+  for (const structure of STRUCTURES) {
+    for (const mark of chartMarks(structure)) assert.ok(mark.length <= CHART_LIMITS.mark);
   }
 });
 

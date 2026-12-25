@@ -19,8 +19,10 @@ export const CHART_SIGS = {
   "7/8": { beats: 3.5, steps: 14 },
 };
 
-/* Limits Drum charts applies to what it is given. Text past these is cut off there, so it is kept short here. */
-export const CHART_LIMITS = { title: 120, artist: 120, notes: 600, name: 60, cue: 200, bars: 128 };
+/* Limits Drum charts applies to what it is given. Text past these is cut off there, so it is kept short here.
+   These are the limits of its first version; the page has since made room for longer notes and cues,
+   and a chart that fits these fits both. A rehearsal mark is four characters at most. */
+export const CHART_LIMITS = { title: 120, artist: 120, notes: 600, name: 60, cue: 200, bars: 128, mark: 4 };
 
 function clampTempo(bpm) {
   return Math.max(30, Math.min(300, Math.round(bpm)));
@@ -112,6 +114,16 @@ function sentence(text) {
   return /[.!?]$/.test(trimmed) ? trimmed : trimmed + ".";
 }
 
+/** The rehearsal mark each section of a structure asks for, or "" to let Drum charts letter it.
+    Drum charts letters sections A, B, C in order, so a structure written in letters (A B C B A)
+    would have its second B boxed as D, and one written in numerals (I to V) would be boxed A to E.
+    When any section is named by one capital letter, every section whose name fits in a mark keeps
+    its name as its mark, and the form reads as it was written. */
+export function chartMarks(structure) {
+  const lettered = structure.map.some(([name]) => /^[A-Z]$/.test(String(name)));
+  return structure.map.map(([name]) => (lettered && String(name).length <= CHART_LIMITS.mark ? String(name) : ""));
+}
+
 /** A roll as a Drum charts song: the structure becomes the sections, the groove goes on the first one. */
 export function songFromRoll(roll) {
   const { sig, own } = chartSig(roll);
@@ -132,6 +144,7 @@ export function songFromRoll(roll) {
     const there = chartTempo(roll.bpm, roll.meter, sig);
     if (pulse !== there) notes.push(`True tempo is ${pulse}; ${there} is as far as this page goes, so its times are off.`);
   }
+  const marks = chartMarks(roll.structure);
   notes.push(`Feel: ${sentence(roll.style.feel)}`);
   notes.push(`Groove rule: ${sentence(roll.rule)}`);
   notes.push(`Next layer: ${sentence(roll.layer)}`);
@@ -145,6 +158,7 @@ export function songFromRoll(roll) {
     notes: notes.join(" ").slice(0, CHART_LIMITS.notes),
     sections: roll.structure.map.map(([name, bars], i) => ({
       name: String(name).slice(0, CHART_LIMITS.name),
+      mark: marks[i],
       bars,
       repeat: 1,
       cue: i === 0 && groove ? chartCue(groove).slice(0, CHART_LIMITS.cue) : "",
@@ -165,7 +179,7 @@ export function songFromGroove(groove) {
     sig: grid.sig,
     notes: `From the Bones groove bank. Written as ${groove.label}.`.slice(0, CHART_LIMITS.notes),
     sections: [
-      { name: "Groove", bars: 8, repeat: 1, cue: chartCue(groove).slice(0, CHART_LIMITS.cue), groove: { hh: grid.hh, sn: grid.sn, kk: grid.kk } },
+      { name: "Groove", mark: "", bars: 8, repeat: 1, cue: chartCue(groove).slice(0, CHART_LIMITS.cue), groove: { hh: grid.hh, sn: grid.sn, kk: grid.kk } },
     ],
   };
 }
