@@ -363,6 +363,39 @@ def main():
         check("a prompt day opens in the roller as the same roll", same)
         ctx.close()
 
+        # the click: scheduled at the rolled tempo with beat one accented, as in the first version (heard by nobody here)
+        ctx = new_context()
+        page = ctx.new_page()
+        watch(page, "click")
+        page.add_init_script("""(() => {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          window.__clicks = [];
+          const make = AC.prototype.createOscillator;
+          AC.prototype.createOscillator = function () {
+            const osc = make.call(this);
+            const start = osc.start.bind(osc);
+            osc.start = (t) => { window.__clicks.push({ t, f: osc.frequency.value }); return start(t); };
+            return osc;
+          };
+        })();""")
+        page.goto(f"{base}/?daily=2026-12-27")
+        page.get_by_role("button", name="Open in the roller").click()
+        page.wait_for_selector("text=Roll unlocked")
+        bpm = int(row(page, "Tempo"))
+        page.get_by_role("button", name="Start click").click()
+        page.wait_for_timeout(2600)
+        page.get_by_role("button", name="Stop click").click()
+        clicks = page.evaluate("window.__clicks || []")
+        gaps = [b["t"] - a["t"] for a, b in zip(clicks, clicks[1:])]
+        steady = len(clicks) >= 5 and all(abs(g - 60 / bpm) < 0.002 for g in gaps)
+        accents = all((c["f"] == 1500) == (i % 4 == 0) for i, c in enumerate(clicks))
+        check(f"the click is scheduled every {60 / bpm:.3f}s at {bpm} BPM in 4/4, with beat one accented", steady and accents, f"{len(clicks)} clicks, gaps {gaps[:4]}")
+        after = len(page.evaluate("window.__clicks"))
+        page.wait_for_timeout(700)
+        check("Stop click stops it", len(page.evaluate("window.__clicks")) == after)
+        ctx.close()
+
         # today follows the calendar, in the viewer's own time zone
         ctx = new_context()
         page = ctx.new_page()
