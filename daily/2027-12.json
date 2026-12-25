@@ -75,7 +75,7 @@
    "kind": "groove",
    "label": "Groove to learn",
    "title": "Second Thoughts",
-   "text": "Learn this one: Second Thoughts, 3/4 at 96 BPM. Snare on 2 only. The kick takes beat 3, and the open hat on the and of 3 turns the bar over.",
+   "text": "Learn this one: Second Thoughts, 3/4 at 96 BPM. Backbeat on 2 only, with two ghosts after it. The kick takes beat 3, and the open hat on the and of 3 turns the bar over.",
    "grid": "     1 e & a 2 e & a 3 e & a\nHH | x - x - x - x - x - O - |\nSN | - - - - o - - g - g - - |\nKK | o - - o - - - - o - - - |",
    "groove": {
     "name": "Second Thoughts",

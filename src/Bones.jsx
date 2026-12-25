@@ -269,7 +269,7 @@ function Grid({ groove }) {
           padding: "10px 12px",
           background: C.paperDeep,
           borderRadius: 4,
-          fontSize: 12,
+          fontSize: "clamp(10px, 3vw, 12px)",
           lineHeight: 1.55,
           overflowX: "auto",
           whiteSpace: "pre",
@@ -297,7 +297,7 @@ function Said({ said, where, live, ok }) {
     );
   }
   return (
-    <div role="status" style={{ fontSize: 13, color: C.signal, marginTop: 8, lineHeight: 1.45 }}>
+    <div role="status" style={{ fontSize: 13, color: C.ink, marginTop: 8, lineHeight: 1.45, borderLeft: `2px solid ${C.signal}`, paddingLeft: 10 }}>
       This browser would not copy it. Select everything in the box and copy it by hand.
       <textarea
         readOnly
@@ -372,11 +372,11 @@ function Daily({ thought, shown, today, go, onOpenPrompt, onAround, onWithRule, 
   return (
     <div>
       <section style={{ background: C.pine, color: C.paper, borderRadius: 6, padding: "18px 18px 20px" }}>
-        <div className="bones-mono" style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: C.amber, lineHeight: 1.5 }}>
+        <div className="bones-mono" style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", lineHeight: 1.5 }}>
           {isToday ? "Today · " : ""}
           {thought.day}
         </div>
-        <div className="bones-mono" style={{ fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", opacity: 0.78, marginTop: 14 }}>
+        <div className="bones-mono" style={{ fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", opacity: 0.8, marginTop: 14, borderLeft: `2px solid ${C.amber}`, paddingLeft: 8 }}>
           {thought.label}
         </div>
         <h2
@@ -723,6 +723,15 @@ export default function Bones({ initial = {} }) {
 
   const shown = view === "today" ? today : view;
   const thought = useMemo(() => (shown ? dailyThought(shown) : null), [shown]);
+
+  /* The tab and a bookmark carry the day's thought by name. */
+  useEffect(() => {
+    try {
+      document.title = thought ? `${thought.title} · Bones` : "Bones";
+    } catch (e) {
+      /* no title to set */
+    }
+  }, [thought]);
 
   /* What was said stays up only while the roll and the day it was said about are still showing. */
   const live = Boolean(said && said.s === s && said.shown === shown);

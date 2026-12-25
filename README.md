@@ -15,7 +15,7 @@ Lock anything you want to keep and reroll the rest. A locked groove keeps its me
 
 The **groove bank** at the bottom of the page lists every groove. Put one in the roll and it locks, so the next roll builds the song around it.
 
-## Today's thought
+## Daily thought
 
 `?daily` shows one music thought for today, and `?daily=2027-01-15` shows the one for that date. Three kinds take turns: a songwriting prompt (a whole roll), a groove to learn, and a technique (one groove rule to hold through a groove you already know). The date decides the thought, so every device shows the same one, and each day can be opened in the roller.
 
