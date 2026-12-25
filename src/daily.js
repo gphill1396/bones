@@ -126,8 +126,8 @@ function ruleThought(turn) {
   const rule = RULES[lapPick(turn, RULES.length, "bones:rule")];
   return {
     title: rule,
-    text: `Technique for today: ${sentence(rule)} Take a groove you already know and hold that rule all the way through it.`,
-    body: "Take a groove you already know and hold this rule all the way through it.",
+    text: `Technique for today: ${sentence(rule)} Play a song or a groove you already know and hold that rule from start to finish.`,
+    body: "Play a song or a groove you already know and hold this rule from start to finish.",
     rows: [],
     grid: "",
     roll: null,

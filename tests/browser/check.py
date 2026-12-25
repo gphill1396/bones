@@ -194,7 +194,7 @@ def main():
         watch(page, "rolling")
         page.goto(f"{base}/")
         page.wait_for_selector("text=Roll unlocked")
-        bank = json.loads(page.evaluate("""async () => { const m = await import('/src/grooves.js'); return JSON.stringify(m.GROOVES.map(g => ({name: g.name, meter: g.meter, id: g.id, steps: g.hh.length}))); }"""))
+        bank = json.loads(page.evaluate("""async () => { const m = await import('/src/grooves.js'); return JSON.stringify(m.GROOVES.map(g => ({name: g.name, meter: g.meter, id: g.id, steps: g.hh.length, bpm: g.bpm}))); }"""))
         by_name = {g["name"]: g for g in bank}
         fits = True
         seen_meters = set()
@@ -234,6 +234,14 @@ def main():
         page.get_by_role("button", name="Reroll Starting groove").click()
         after = {k: row(page, k) for k in before}
         check("rerolling the groove changes the groove and nothing else", after["Starting groove"] != before["Starting groove"] and all(after[k] == before[k] for k in before if k != "Starting groove"))
+
+        # the click can be set to the groove's home tempo, in a meter where the two count the same thing
+        home = by_name[row(page, "Starting groove")]
+        if row(page, "Tempo") == str(home["bpm"]):
+            page.get_by_role("button", name="Faster").click()
+        page.get_by_role("button", name=re.compile("^Set the tempo to the groove's home tempo")).click()
+        check("Tempo to N sets the click to the groove's home tempo, and the button goes once it matches",
+              row(page, "Tempo") == str(home["bpm"]) and page.get_by_role("button", name=re.compile("^Set the tempo to the groove's home tempo")).count() == 0)
 
         # copy the grid
         text, how = copied(page, "Copy grid")

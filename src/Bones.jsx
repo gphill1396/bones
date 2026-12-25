@@ -793,6 +793,9 @@ export default function Bones({ initial = {} }) {
 
   const notices = chartNotices(s);
   const grooveChoices = s.groove ? groovesFor(s.meter).length : 0;
+  /* The groove's home tempo as the click counts it. Only meters written over 4 share a unit with the click;
+     anywhere else there is no honest number to offer, so the button is left out. */
+  const homeClick = s.groove && /\/4$/.test(s.meter) ? Math.max(30, Math.min(260, s.groove.bpm)) : null;
 
   /* --------------------------------- ui ---------------------------------- */
   return (
@@ -945,10 +948,15 @@ export default function Bones({ initial = {} }) {
                     <p style={{ fontSize: 13.5, lineHeight: 1.45, margin: "8px 0 0" }}>{s.groove.note}</p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginTop: 10 }}>
                       <Small onClick={() => copy("grid", grooveText(s.groove))}>Copy grid</Small>
-                      <span style={{ fontSize: 12.5, color: C.inkSoft, lineHeight: 1.4, flex: 1, minWidth: 180 }}>
-                        A first bar to play. Where it breaks the rule, the rule wins.
-                      </span>
+                      {homeClick !== null && homeClick !== s.bpm && (
+                        <Small onClick={() => setS((p) => ({ ...p, bpm: homeClick }))} aria-label={`Set the tempo to the groove's home tempo, ${homeClick}`}>
+                          Tempo to {homeClick}
+                        </Small>
+                      )}
                     </div>
+                    <p style={{ fontSize: 12.5, color: C.inkSoft, lineHeight: 1.4, margin: "8px 0 0" }}>
+                      A first bar to play. Where it breaks the rule, the rule wins.
+                    </p>
                     <Said said={said} where="grid" live={live} ok="Grid copied." />
                     <Said said={said} where="bank-use" live={live} ok="From the groove bank, and locked. Roll unlocked keeps it and rerolls the rest." />
                   </>
