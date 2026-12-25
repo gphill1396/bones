@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { STYLES, STRUCTURES, RULES, LAYERS } from "../src/data.js";
 import { GROOVES, groovesFor, grooveById } from "../src/grooves.js";
-import { rollAll, rollOne, rollGroove, groovesNear, totalBars, NO_LOCKS, ROLLED_METERS } from "../src/roll.js";
+import { rollAll, rollOne, rollGroove, rollAround, groovesNear, totalBars, NO_LOCKS, ROLLED_METERS } from "../src/roll.js";
 import { seeded } from "../src/rng.js";
 
 const rolls = (count, seed) => {
@@ -111,6 +111,33 @@ test("rerolling one row leaves the others alone", () => {
     for (const other of Object.keys(prev)) if (other !== key) assert.equal(next[other], prev[other], `${key} changed ${other}`);
   }
   assert.equal(rollOne(prev, "nothing", NO_LOCKS, rng), prev);
+});
+
+test("a roll built around a groove keeps the groove and its meter, in a style and at a tempo that suit it", () => {
+  const rng = seeded("around");
+  for (const g of GROOVES) {
+    const canRoll = STYLES.filter((s) => s.meters.includes(g.meter));
+    const holding = canRoll.filter((s) => g.bpm >= s.bpm[0] && g.bpm <= s.bpm[1]);
+    for (let i = 0; i < 60; i++) {
+      const r = rollAround(g, rng);
+      assert.equal(r.groove, g);
+      assert.equal(r.meter, g.meter);
+      assert.ok(STYLES.includes(r.style) && STRUCTURES.includes(r.structure) && RULES.includes(r.rule) && LAYERS.includes(r.layer));
+      assert.match(r.tonal, /^\S+ .+$/);
+      if (canRoll.length) assert.ok(r.style.meters.includes(g.meter), `${g.name}: ${r.style.name} cannot roll ${g.meter}`);
+      if (/\/4$/.test(g.meter) && holding.length) {
+        assert.equal(r.bpm, g.bpm, `${g.name} starts at its home tempo`);
+        assert.ok(holding.includes(r.style), `${g.name} at ${g.bpm} in ${r.style.name}`);
+      } else {
+        assert.ok(r.bpm >= r.style.bpm[0] && r.bpm <= r.style.bpm[1]);
+      }
+    }
+  }
+  const punk = rollAround(grooveById("polite-punk"), seeded("punk"));
+  assert.equal(punk.bpm, 170);
+  assert.ok(punk.style.bpm[0] <= 170 && punk.style.bpm[1] >= 170);
+  const limp = rollAround(grooveById("limp"), seeded("limp"));
+  assert.equal(limp.meter, "15/16", "a meter no style rolls still gets a roll");
 });
 
 test("the same seed rolls the same prompt", () => {

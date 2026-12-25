@@ -86,6 +86,35 @@ export function rollOne(prev, key, locks, rng = Math.random) {
   return prev;
 }
 
+/** A roll built around one groove. The groove and its meter are fixed. The style is one that
+    can roll that meter, or any style when none can. In meters counted in quarter notes, where a
+    groove's home tempo and the roll's tempo mean the same thing, the style is one whose tempo
+    range holds the groove's home tempo and the roll starts at that tempo; when no style's range
+    holds it, or the meter is counted another way, the tempo comes from the style as usual. */
+export function rollAround(groove, rng = Math.random) {
+  const inMeter = STYLES.filter((s) => s.meters.includes(groove.meter));
+  let pool = inMeter.length ? inMeter : STYLES;
+  let bpm = null;
+  if (/\/4$/.test(groove.meter)) {
+    const holding = pool.filter((s) => groove.bpm >= s.bpm[0] && groove.bpm <= s.bpm[1]);
+    if (holding.length) {
+      pool = holding;
+      bpm = groove.bpm;
+    }
+  }
+  const style = pick(pool, rng);
+  return {
+    style,
+    meter: groove.meter,
+    bpm: bpm === null ? between(style.bpm[0], style.bpm[1], rng) : bpm,
+    structure: pick(STRUCTURES, rng),
+    rule: pick(RULES, rng),
+    groove,
+    layer: pick(LAYERS, rng),
+    tonal: tonalSeed(rng),
+  };
+}
+
 /** Bars in a structure. */
 export function totalBars(structure) {
   return structure.map.reduce((sum, [, bars]) => sum + bars, 0);

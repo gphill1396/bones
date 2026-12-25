@@ -1,133 +1,92 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { rollAll, rollOne as rollRow, rollGroove, rollAround, NO_LOCKS } from "./roll.js";
+import { GROOVES, groovesFor, grooveText } from "./grooves.js";
+import { songFromRoll, songFromGroove, backupText, chartNotices } from "./drumcharts.js";
+import { dailyThought, dailyFromSearch, dateKey, shiftDate, shortDate, thoughtText } from "./daily.js";
+import { DRUM_CHARTS_URL, DAILY_FROM, DAILY_THROUGH } from "./site.js";
+import { loadTakes, storeTakes, takeFrom, withTake } from "./takes.js";
 
-/* ---------------------------------- data --------------------------------- */
-
-const STYLES = [
-  { name: "Midwest emo", bpm: [128, 168], meters: ["4/4", "4/4", "3/4", "6/8"], feel: "open hats, ride edge, let the guitar breathe" },
-  { name: "Math rock", bpm: [140, 185], meters: ["7/8", "5/4", "4/4", "11/8"], feel: "angular, hits over grooves, unison stabs" },
-  { name: "Jazz fusion", bpm: [96, 148], meters: ["4/4", "7/4", "5/4", "6/8"], feel: "broken time, ride carries it, snare converses" },
-  { name: "Post-rock build", bpm: [72, 112], meters: ["4/4", "6/8", "3/4"], feel: "patience, then the roof comes off" },
-  { name: "Motorik", bpm: [126, 152], meters: ["4/4"], feel: "hypnotic, no fills, trust the repetition" },
-  { name: "Slowcore", bpm: [52, 76], meters: ["4/4", "3/4"], feel: "space between hits is the part" },
-  { name: "Boom bap", bpm: [80, 96], meters: ["4/4"], feel: "behind the beat, dusty, swung 16ths" },
-  { name: "Dilla drunk", bpm: [66, 92], meters: ["4/4"], feel: "hat rushing, snare dragging, on purpose" },
-  { name: "Neo-soul pocket", bpm: [72, 100], meters: ["4/4", "6/8"], feel: "ghost notes everywhere, thin sticks" },
-  { name: "Afrobeat", bpm: [104, 128], meters: ["4/4"], feel: "clave-anchored, shaker in your head" },
-  { name: "Bossa / samba", bpm: [118, 150], meters: ["4/4", "2/4"], feel: "rim click, feet doing the talking" },
-  { name: "Post-punk", bpm: [138, 172], meters: ["4/4"], feel: "driving eighths, tom-heavy, dry" },
-  { name: "Shoegaze", bpm: [88, 132], meters: ["4/4", "6/8"], feel: "wash it out, big slow backbeat" },
-  { name: "Sludge / doom", bpm: [54, 78], meters: ["4/4", "6/8", "12/8"], feel: "half-time weight, cymbals ringing forever" },
-  { name: "Funk 16ths", bpm: [96, 118], meters: ["4/4"], feel: "one is king, everything else is decoration" },
-  { name: "Breakbeat", bpm: [160, 178], meters: ["4/4"], feel: "chopped, played like a sampler" },
-  { name: "2-step / garage", bpm: [130, 142], meters: ["4/4"], feel: "skipping snare, kick off the grid" },
-  { name: "Emo revival / pop punk", bpm: [150, 190], meters: ["4/4"], feel: "eighth hats, big pushes, no mercy" },
-  { name: "Ambient / rubato", bpm: [40, 70], meters: ["free", "4/4"], feel: "no click, mallets, cymbals as pads" },
-  { name: "Gospel chops", bpm: [88, 124], meters: ["4/4", "6/8"], feel: "pocket first, chops only when earned" },
-];
-
-const STRUCTURES = [
-  { name: "Loop and evolve", map: [["Seed", 8], ["+1", 8], ["+2", 16], ["Strip", 8], ["Peak", 16]] },
-  { name: "Standard pop", map: [["Intro", 4], ["Verse", 16], ["Chorus", 16], ["Verse", 16], ["Chorus", 16], ["Bridge", 8], ["Chorus", 16]] },
-  { name: "Two-part suite", map: [["Part I", 32], ["Turn", 4], ["Part II", 32], ["Coda", 8]] },
-  { name: "Crescendo", map: [["Bed", 16], ["Layer", 16], ["Layer", 16], ["Break", 8], ["Wall", 24]] },
-  { name: "Palindrome", map: [["A", 12], ["B", 12], ["C", 16], ["B", 12], ["A", 12]] },
-  { name: "AABA", map: [["A", 16], ["A", 16], ["B", 16], ["A", 16]] },
-  { name: "Through-composed", map: [["I", 12], ["II", 10], ["III", 14], ["IV", 8], ["V", 20]] },
-  { name: "Verse / refrain, false ending", map: [["Verse", 16], ["Refrain", 12], ["Verse", 16], ["Refrain", 12], ["Silence", 2], ["Refrain", 20]] },
-  { name: "Short and mean", map: [["Hit", 4], ["A", 12], ["B", 12], ["A", 12], ["Out", 4]] },
-  { name: "Long intro", map: [["Intro", 24], ["Verse", 16], ["Verse", 16], ["Lift", 16], ["Out", 12]] },
-];
-
-const RULES = [
-  "One fill. That's it. Choose where.",
-  "No crash cymbals anywhere in the song.",
-  "The kick pattern never changes, start to finish.",
-  "Snare lands anywhere except beat 3.",
-  "Ride bell is the loudest thing in the kit.",
-  "Toms carry the backbeat. No snare until the last section.",
-  "Left foot ostinato on the hat, all the way through.",
-  "Play the whole thing with rods or brushes.",
-  "Each new section changes exactly one element.",
-  "Ghost notes carry the pulse. Backbeat is optional.",
-  "Rim click on the quiet sections, full backbeat on the loud.",
-  "Hats only on upbeats.",
-  "Drop the snare entirely for one full section.",
-  "Half-time the loudest section instead of doubling it.",
-  "Double-time one section, but keep the kick where it was.",
-  "One-handed hats. Other hand stays on toms.",
-  "Nothing on beat 1 after the intro.",
-  "Second half is the first half with your feet and hands swapped.",
-  "Build density every 8 bars, then drop out at the peak.",
-  "Play it once with no cymbals, then add only what you missed.",
-  "Every section ends on a hit nobody expects.",
-  "Stay on the hi-hat. Never open it.",
-  "The pattern is 3 bars long inside a 4-bar feel.",
-  "Loudest you play is mezzo forte. The whole song.",
-];
-
-const LAYERS = [
-  "Bass locked to the kick, nothing else",
-  "Bass writing a counter-rhythm against the kick",
-  "One clean guitar, arpeggios only, no chords",
-  "Rhodes pad, root and fifth, no thirds",
-  "Hummed vocal melody before any harmony exists",
-  "Synth bass in Ableton, played in from the pads",
-  "Guitar harmonics and volume swells",
-  "Sampled texture chopped to the drum grid",
-  "Two guitars, both playing single notes, panned hard",
-  "Piano, left hand only",
-  "Upright or sub bass, sparse, half notes",
-  "Whatever's closest in the room. No planning.",
-  "Percussion overdub first, melody later",
-  "A drone. Pick a note and hold it for the whole song.",
-  "Vocals with no words yet, just vowels and phrasing",
-  "Bass and vocal at the same time, live, one take",
-];
-
-const TONAL = {
-  keys: ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
-  modes: ["major", "minor", "dorian", "mixolydian", "lydian", "phrygian", "harmonic minor", "open tuning, no key"],
-};
+/* What can be rolled is in src/data.js, the grooves in src/grooves.js, and how a roll is picked
+   in src/roll.js. The daily thought is src/daily.js and the Drum charts text is src/drumcharts.js.
+   This file is the page. */
 
 /* -------------------------------- helpers -------------------------------- */
 
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-
-/* Saved takes live in this browser. Storage can be unavailable or throw, so every call is guarded. */
-const TAKES_KEY = "bones:takes";
-function loadTakes() {
+/* Saved takes live in this browser (src/takes.js). Even asking for the storage can throw, so that is guarded here. */
+function browserStorage() {
   try {
-    const raw = window.localStorage.getItem(TAKES_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    return window.localStorage;
   } catch (e) {
-    return [];
+    return null;
   }
 }
-function storeTakes(takes) {
+
+/* Copying can be refused (an old browser, a page inside another page), so this answers true or false. */
+function oldCopy(text) {
   try {
-    window.localStorage.setItem(TAKES_KEY, JSON.stringify(takes));
-    return true;
+    const box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.opacity = "0";
+    document.body.appendChild(box);
+    box.select();
+    const done = document.execCommand("copy");
+    document.body.removeChild(box);
+    return done;
   } catch (e) {
     return false;
   }
 }
-
-function rollAll(prev, locks) {
-  const style = locks.style ? prev.style : pick(STYLES);
-  const meter = locks.meter ? prev.meter : pick(style.meters);
-  const bpm = locks.bpm ? prev.bpm : between(style.bpm[0], style.bpm[1]);
-  return {
-    style,
-    meter,
-    bpm,
-    structure: locks.structure ? prev.structure : pick(STRUCTURES),
-    rule: locks.rule ? prev.rule : pick(RULES),
-    layer: locks.layer ? prev.layer : pick(LAYERS),
-    tonal: locks.tonal ? prev.tonal : `${pick(TONAL.keys)} ${pick(TONAL.modes)}`,
-  };
+function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => oldCopy(text)
+      );
+    }
+  } catch (e) {
+    /* fall through to the old way */
+  }
+  return Promise.resolve(oldCopy(text));
 }
+
+/* Which view the address asks for: null is the roller, "today" follows the calendar, a date stays on that date. */
+function viewFromAddress() {
+  try {
+    return dailyFromSearch(window.location.search, "today");
+  } catch (e) {
+    return null;
+  }
+}
+
+/* The address of a view, so its link can be opened in a new tab, bookmarked or sent to someone. */
+function addressFor(view) {
+  let base = "./";
+  try {
+    base = window.location.pathname || "./";
+  } catch (e) {
+    /* keep the relative address */
+  }
+  if (!view) return base;
+  return view === "today" ? `${base}?daily` : `${base}?daily=${view}`;
+}
+
+/* A plain click stays in the page; a click meant for a new tab or window is left to the browser. */
+const plainClick = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button);
+
+/* A roll handed over by an older version of the page has no starting groove yet. */
+function withGroove(roll) {
+  if (roll.groove !== undefined) return roll;
+  return { ...roll, groove: rollGroove(roll.meter, Math.random, { bpm: roll.bpm }) };
+}
+
+/* A groove's home tempo counts the pulse, which in 6/8 and 12/8 is the dotted quarter. */
+const DOTTED = { "6/8": true, "12/8": true };
+const grooveMeta = (g) => `${g.label} · home tempo ${g.bpm}${DOTTED[g.meter] ? " to the dotted quarter" : ""}`;
+
+const PASTE_STEPS = 'In Drum charts, go to Your songs, open "Bring charts in from a backup", paste, then press "Add these charts".';
 
 const C = {
   paper: "#E9E3D3",
@@ -147,19 +106,24 @@ const css = `
 .bones-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 .bones-btn { transition: transform .08s ease, background .15s ease, color .15s ease; }
 .bones-btn:active { transform: translateY(1px); }
-.bones-btn:focus-visible { outline: 2px solid ${C.signal}; outline-offset: 2px; }
+.bones-btn:focus-visible, .bones a:focus-visible, .bones summary:focus-visible { outline: 2px solid ${C.signal}; outline-offset: 2px; }
 .bones-row:hover .bones-reroll { opacity: 1; }
+.bones a { color: ${C.pine}; }
 @media (prefers-reduced-motion: reduce) { .bones * { animation: none !important; transition: none !important; } }
 @keyframes bones-pulse { 0% { transform: scale(1); opacity: 1 } 100% { transform: scale(2.1); opacity: 0 } }
 `;
 
+const labelStyle = { fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: C.inkSoft };
+const hair = "1px solid rgba(30,28,24,.14)";
+
 /* ------------------------------- components ------------------------------- */
 
-function Lock({ on, onClick }) {
+function Lock({ on, onClick, disabled = false, what = "" }) {
   return (
     <button
       onClick={onClick}
-      aria-label={on ? "Unlock" : "Lock"}
+      disabled={disabled}
+      aria-label={`${on ? "Unlock" : "Lock"}${what ? " " + what : ""}`}
       aria-pressed={on}
       className="bones-btn bones-mono"
       style={{
@@ -170,7 +134,8 @@ function Lock({ on, onClick }) {
         width: 30,
         height: 24,
         fontSize: 11,
-        cursor: "pointer",
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.35 : 1,
         flexShrink: 0,
       }}
     >
@@ -179,39 +144,45 @@ function Lock({ on, onClick }) {
   );
 }
 
+function Reroll({ label, onClick, disabled }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={`Reroll ${label}`}
+      className="bones-btn bones-mono bones-reroll"
+      style={{
+        border: `1px solid rgba(30,28,24,.22)`,
+        background: "transparent",
+        color: disabled ? "rgba(30,28,24,.2)" : C.ink,
+        borderRadius: 3,
+        width: 30,
+        height: 24,
+        fontSize: 13,
+        cursor: disabled ? "not-allowed" : "pointer",
+      }}
+      disabled={disabled}
+    >
+      ↻
+    </button>
+  );
+}
+
 function Row({ label, value, sub, locked, onLock, onReroll }) {
   return (
     <div
       className="bones-row"
-      style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "14px 0", borderTop: `1px solid rgba(30,28,24,.14)` }}
+      style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "14px 0", borderTop: hair }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="bones-mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: C.inkSoft, marginBottom: 4 }}>
+        <div className="bones-mono" style={{ ...labelStyle, marginBottom: 4 }}>
           {label}
         </div>
-        <div style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: C.ink }}>{value}</div>
+        <div data-row={label} style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: C.ink }}>{value}</div>
         {sub && <div style={{ fontSize: 13, color: C.inkSoft, marginTop: 3, lineHeight: 1.4 }}>{sub}</div>}
       </div>
       <div style={{ display: "flex", gap: 6, paddingTop: 14 }}>
-        <button
-          onClick={onReroll}
-          aria-label={`Reroll ${label}`}
-          className="bones-btn bones-mono bones-reroll"
-          style={{
-            border: `1px solid rgba(30,28,24,.22)`,
-            background: "transparent",
-            color: locked ? "rgba(30,28,24,.2)" : C.ink,
-            borderRadius: 3,
-            width: 30,
-            height: 24,
-            fontSize: 13,
-            cursor: locked ? "not-allowed" : "pointer",
-          }}
-          disabled={locked}
-        >
-          ↻
-        </button>
-        <Lock on={locked} onClick={onLock} />
+        <Reroll label={label} onClick={onReroll} disabled={locked} />
+        <Lock on={locked} onClick={onLock} what={label} />
       </div>
     </div>
   );
@@ -251,11 +222,354 @@ function BarMap({ structure }) {
   );
 }
 
+/* A small labelled button. `pine` is the one to press first; `plain` sits beside it. */
+function Small({ tone = "plain", disabled = false, children, ...rest }) {
+  const tones = {
+    plain: { border: "1px solid rgba(30,28,24,.3)", background: "transparent", color: C.ink },
+    pine: { border: `1px solid ${C.pine}`, background: C.pine, color: C.paper },
+  };
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className="bones-btn bones-mono"
+      style={{
+        ...tones[tone],
+        borderRadius: 4,
+        padding: "9px 12px",
+        minHeight: 38,
+        fontSize: 11,
+        letterSpacing: ".1em",
+        textTransform: "uppercase",
+        fontWeight: 600,
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.4 : 1,
+      }}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* A groove as its text grid, with what the marks mean underneath. A wide grid scrolls inside its own box. */
+function Grid({ groove }) {
+  return (
+    <div>
+      <pre
+        className="bones-mono"
+        aria-label={`${groove.name}, written as a grid`}
+        tabIndex={0}
+        style={{
+          margin: "10px 0 0",
+          padding: "10px 12px",
+          background: C.paperDeep,
+          borderRadius: 4,
+          fontSize: 12,
+          lineHeight: 1.55,
+          overflowX: "auto",
+          whiteSpace: "pre",
+          color: C.ink,
+        }}
+      >
+        {grooveText(groove)}
+      </pre>
+      <div className="bones-mono" style={{ fontSize: 10, color: C.inkSoft, marginTop: 5, lineHeight: 1.5, letterSpacing: ".02em" }}>
+        x {groove.top === "RD" ? "ride" : "closed hat"} · O open hat · o hit · g ghost note · - rest
+      </div>
+    </div>
+  );
+}
+
+/* What happened after a button was pressed. It shows only while the thing it was said about is still on screen.
+   When copying was refused, the text is put in a box to copy by hand. */
+function Said({ said, where, live, ok }) {
+  if (!said || said.where !== where || !live) return null;
+  if (said.ok) {
+    return (
+      <div role="status" style={{ fontSize: 13, color: C.pine, marginTop: 8, lineHeight: 1.45 }}>
+        {ok}
+      </div>
+    );
+  }
+  return (
+    <div role="status" style={{ fontSize: 13, color: C.signal, marginTop: 8, lineHeight: 1.45 }}>
+      This browser would not copy it. Select everything in the box and copy it by hand.
+      <textarea
+        readOnly
+        value={said.text}
+        rows={4}
+        aria-label="Text to copy"
+        onFocus={(e) => e.target.select()}
+        className="bones-mono"
+        style={{ display: "block", width: "100%", marginTop: 6, padding: 8, fontSize: 12, background: C.paper, color: C.ink, border: "1px solid rgba(30,28,24,.25)", borderRadius: 4 }}
+      />
+    </div>
+  );
+}
+
+function ViewLink({ current, href, onGo, children }) {
+  return (
+    <a
+      href={href}
+      aria-current={current ? "page" : undefined}
+      onClick={(e) => {
+        if (!plainClick(e)) return;
+        e.preventDefault();
+        onGo();
+      }}
+      className="bones-btn bones-mono"
+      style={{
+        display: "inline-block",
+        padding: "8px 12px",
+        borderRadius: 4,
+        border: `1px solid ${current ? C.ink : "rgba(30,28,24,.3)"}`,
+        background: current ? C.ink : "transparent",
+        color: current ? C.paper : C.ink,
+        fontSize: 11,
+        letterSpacing: ".12em",
+        textTransform: "uppercase",
+        fontWeight: 600,
+        textDecoration: "none",
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/* The daily thought: one date, one thought, the same on every device. */
+function Daily({ thought, shown, today, go, onOpenPrompt, onAround, onWithRule, copy, said, live }) {
+  const isToday = shown === today;
+  const month = shown.slice(0, 7);
+  const hasFile = month >= DAILY_FROM && month <= DAILY_THROUGH;
+  const grooveSong = thought.kind === "groove" ? songFromGroove(thought.groove) : null;
+  const dayBefore = shiftDate(shown, -1);
+  const dayAfter = shiftDate(shown, 1);
+  const target = (key) => (key === today ? "today" : key);
+  const dayLink = {
+    display: "inline-block",
+    padding: "9px 10px",
+    borderRadius: 4,
+    border: "1px solid rgba(30,28,24,.3)",
+    color: C.ink,
+    fontSize: 11,
+    letterSpacing: ".08em",
+    textTransform: "uppercase",
+    fontWeight: 600,
+    textDecoration: "none",
+  };
+  const dayClick = (key) => (e) => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    go(target(key));
+  };
+
+  return (
+    <div>
+      <section style={{ background: C.pine, color: C.paper, borderRadius: 6, padding: "18px 18px 20px" }}>
+        <div className="bones-mono" style={{ fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: C.amber, lineHeight: 1.5 }}>
+          {isToday ? "Today · " : ""}
+          {thought.day}
+        </div>
+        <div className="bones-mono" style={{ fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", opacity: 0.78, marginTop: 14 }}>
+          {thought.label}
+        </div>
+        <h2
+          className="bones-display"
+          style={{ fontSize: thought.title.length > 34 ? 25 : 34, lineHeight: 1.08, margin: "6px 0 0", fontWeight: 400, overflowWrap: "anywhere" }}
+        >
+          {thought.title}
+        </h2>
+        {thought.body && <p style={{ fontSize: 15, lineHeight: 1.5, margin: "12px 0 0", opacity: 0.94 }}>{thought.body}</p>}
+      </section>
+
+      <nav aria-label="Other days" style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <a href={addressFor(target(dayBefore))} onClick={dayClick(dayBefore)} className="bones-btn bones-mono" style={dayLink} aria-label={`The day before, ${shortDate(dayBefore)}`}>
+          ← {shortDate(dayBefore)}
+        </a>
+        {!isToday && (
+          <a href={addressFor("today")} onClick={dayClick(today)} className="bones-btn bones-mono" style={dayLink}>
+            Today
+          </a>
+        )}
+        <a
+          href={addressFor(target(dayAfter))}
+          onClick={dayClick(dayAfter)}
+          className="bones-btn bones-mono"
+          style={{ ...dayLink, marginLeft: "auto" }}
+          aria-label={`The day after, ${shortDate(dayAfter)}`}
+        >
+          {shortDate(dayAfter)} →
+        </a>
+      </nav>
+
+      {thought.rows.length > 0 && (
+        <section style={{ marginTop: 14 }}>
+          {thought.rows.map(([label, value]) => (
+            <div key={label} style={{ borderTop: hair, padding: "12px 0" }}>
+              <div className="bones-mono" style={labelStyle}>
+                {label}
+              </div>
+              <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.3, marginTop: 4 }}>{value}</div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {thought.groove && (
+        <section style={{ marginTop: thought.rows.length ? 0 : 14 }}>
+          <Grid groove={thought.groove} />
+          {thought.kind === "prompt" && <p style={{ fontSize: 13.5, lineHeight: 1.45, margin: "8px 0 0" }}>{thought.groove.note}</p>}
+        </section>
+      )}
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
+        {thought.kind === "prompt" && (
+          <Small tone="pine" onClick={() => onOpenPrompt(thought.roll)}>
+            Open in the roller
+          </Small>
+        )}
+        {thought.kind === "groove" && (
+          <Small tone="pine" onClick={() => onAround(thought.groove)}>
+            Roll a song around it
+          </Small>
+        )}
+        {thought.kind === "rule" && (
+          <Small tone="pine" onClick={() => onWithRule(thought.rule)}>
+            Roll a song with this rule
+          </Small>
+        )}
+        {thought.groove && <Small onClick={() => copy("daily-grid", grooveText(thought.groove))}>Copy grid</Small>}
+        {grooveSong && <Small onClick={() => copy("daily-chart", backupText(grooveSong))}>Copy as a chart</Small>}
+        <Small onClick={() => copy("daily-thought", thoughtText(thought))}>Copy this thought</Small>
+      </div>
+      {thought.kind === "groove" && !grooveSong && (
+        <p style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.45, margin: "8px 0 0" }}>
+          Drum charts has no {thought.groove.meter}, so this grid stays in Bones.
+        </p>
+      )}
+      <Said said={said} where="daily-grid" live={live} ok="Grid copied." />
+      <Said said={said} where="daily-chart" live={live} ok={`Copied as a chart. ${PASTE_STEPS}`} />
+      <Said said={said} where="daily-thought" live={live} ok="Thought copied, with its link." />
+
+      <p style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.55, marginTop: 26, borderTop: hair, paddingTop: 12 }}>
+        One thought a day, picked by the date, so every device shows the same one. Three kinds take turns: a songwriting prompt, a groove to learn and a
+        technique.
+        {hasFile && (
+          <>
+            {" "}
+            The same words are in a plain file for anything that cannot run this page: <a href={`daily/${month}.json`}>daily/{month}.json</a>.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+/* Every groove Bones can roll, by family. One opens at a time. */
+function GrooveBank({ current, onUse, copy, said, live }) {
+  const [open, setOpen] = useState(null);
+  const families = useMemo(() => {
+    const out = [];
+    for (const g of GROOVES) {
+      let family = out.find((f) => f.name === g.family);
+      if (!family) {
+        family = { name: g.family, grooves: [] };
+        out.push(family);
+      }
+      family.grooves.push(g);
+    }
+    return out;
+  }, []);
+
+  return (
+    <details style={{ marginTop: 26, borderTop: hair, paddingTop: 14 }}>
+      <summary className="bones-mono" style={{ ...labelStyle, color: C.ink, cursor: "pointer", padding: "4px 0" }}>
+        Groove bank · {GROOVES.length} grooves
+      </summary>
+      <p style={{ fontSize: 13.5, color: C.inkSoft, lineHeight: 1.5, margin: "10px 0 0" }}>
+        Every starting groove Bones can roll. Put one in the roll and it locks, so the next roll builds the song around it.
+      </p>
+      {families.map((family) => (
+        <div key={family.name} style={{ marginTop: 18 }}>
+          <div className="bones-mono" style={labelStyle}>
+            {family.name}
+          </div>
+          {family.grooves.map((g) => {
+            const isOpen = open === g.id;
+            const inRoll = Boolean(current && current.id === g.id);
+            const song = isOpen ? songFromGroove(g) : null;
+            return (
+              <div key={g.id} style={{ borderTop: hair, marginTop: 6 }}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(isOpen ? null : g.id)}
+                  aria-expanded={isOpen}
+                  className="bones-btn"
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    gap: 10,
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    background: "transparent",
+                    border: "none",
+                    padding: "11px 0",
+                    cursor: "pointer",
+                    color: C.ink,
+                    textAlign: "left",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  <span style={{ fontSize: 15, fontWeight: 600, minWidth: 0 }}>
+                    {g.name}
+                    {inRoll && (
+                      <span className="bones-mono" style={{ fontSize: 10, letterSpacing: ".1em", color: C.pine, marginLeft: 8, textTransform: "uppercase" }}>
+                        in the roll
+                      </span>
+                    )}
+                  </span>
+                  <span className="bones-mono" style={{ fontSize: 11, color: C.inkSoft, whiteSpace: "nowrap" }}>
+                    {g.meter} · {g.bpm}
+                  </span>
+                </button>
+                {isOpen && (
+                  <div style={{ paddingBottom: 14 }}>
+                    <div style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.4 }}>{grooveMeta(g)}</div>
+                    <Grid groove={g} />
+                    <p style={{ fontSize: 13.5, lineHeight: 1.45, margin: "8px 0 0" }}>{g.note}</p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                      <Small tone="pine" onClick={() => onUse(g)} disabled={inRoll}>
+                        Put it in the roll
+                      </Small>
+                      <Small onClick={() => copy("bank-grid", grooveText(g))}>Copy grid</Small>
+                      {song && <Small onClick={() => copy("bank-chart", backupText(song))}>Copy as a chart</Small>}
+                    </div>
+                    {!song && (
+                      <p style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.45, margin: "8px 0 0" }}>
+                        Drum charts has no {g.meter}, so this grid stays in Bones.
+                      </p>
+                    )}
+                    <Said said={said} where="bank-use" live={live} ok="In the roll and locked. Roll unlocked builds the rest of the song around it." />
+                    <Said said={said} where="bank-grid" live={live} ok="Grid copied." />
+                    <Said said={said} where="bank-chart" live={live} ok={`Copied as a chart. ${PASTE_STEPS}`} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </details>
+  );
+}
+
 /* --------------------------------- main ---------------------------------- */
 
 export default function Bones({ initial = {} }) {
-  const [locks, setLocks] = useState(() => initial.locks || { style: false, bpm: false, meter: false, structure: false, rule: false, layer: false, tonal: false });
-  const [s, setS] = useState(() => (initial.s && initial.s.style && initial.s.structure ? initial.s : rollAll({}, {})));
+  const [locks, setLocks] = useState(() => ({ ...NO_LOCKS, ...(initial.locks || {}) }));
+  const [s, setS] = useState(() => (initial.s && initial.s.style && initial.s.structure ? withGroove(initial.s) : rollAll({}, NO_LOCKS)));
   const [playing, setPlaying] = useState(false);
   const [beat, setBeat] = useState(0);
   const [takes, setTakes] = useState([]);
@@ -263,6 +577,9 @@ export default function Bones({ initial = {} }) {
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [storageOk, setStorageOk] = useState(true);
+  const [view, setView] = useState(viewFromAddress);
+  const [today, setToday] = useState(() => dateKey(new Date()));
+  const [said, setSaid] = useState(null);
 
   const ctxRef = useRef(null);
   const timerRef = useRef(null);
@@ -338,60 +655,102 @@ export default function Bones({ initial = {} }) {
 
   /* ------------------------------- storage ------------------------------- */
   useEffect(() => {
-    setTakes(loadTakes());
+    setTakes(loadTakes(browserStorage()));
     setLoaded(true);
   }, []);
 
   const saveTake = () => {
     setSaving(true);
-    const take = {
-      id: Date.now(),
-      date: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-      style: s.style.name,
-      bpm: s.bpm,
-      meter: s.meter,
-      structure: s.structure.name,
-      rule: s.rule,
-      layer: s.layer,
-      tonal: s.tonal,
-      note: note.trim(),
-    };
-    const next = [take, ...takes].slice(0, 60);
+    const next = withTake(takes, takeFrom(s, note));
     setTakes(next);
     setNote("");
-    setStorageOk(storeTakes(next));
+    setStorageOk(storeTakes(browserStorage(), next));
     setSaving(false);
   };
 
   const deleteTake = (id) => {
     const next = takes.filter((t) => t.id !== id);
     setTakes(next);
-    setStorageOk(storeTakes(next));
+    setStorageOk(storeTakes(browserStorage(), next));
+  };
+
+  /* --------------------------------- views -------------------------------- */
+  /* "Today" follows the calendar: a page left open past midnight moves on to the new day. */
+  useEffect(() => {
+    const tick = () => {
+      const now = dateKey(new Date());
+      setToday((was) => (was === now ? was : now));
+    };
+    const id = setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+
+  /* Back and forward in the browser move between the roller and the days already visited. */
+  useEffect(() => {
+    const onPop = () => setView(viewFromAddress());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const go = useCallback((next) => {
+    try {
+      window.history.pushState(null, "", addressFor(next));
+    } catch (e) {
+      /* the address stays as it was; the view still changes */
+    }
+    setView(next);
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {
+      /* nothing to scroll */
+    }
+  }, []);
+
+  const shown = view === "today" ? today : view;
+  const thought = useMemo(() => (shown ? dailyThought(shown) : null), [shown]);
+
+  /* What was said stays up only while the roll and the day it was said about are still showing. */
+  const live = Boolean(said && said.s === s && said.shown === shown);
+  const copy = (where, text) => {
+    copyText(text).then((ok) => setSaid({ where, ok, text, s, shown }));
   };
 
   /* -------------------------------- rolls -------------------------------- */
-  const roll = () => setS((p) => rollAll(p, locks));
-  const rollOne = (key) => {
-    setS((p) => {
-      if (key === "style") {
-        const style = pick(STYLES);
-        return {
-          ...p,
-          style,
-          meter: locks.meter ? p.meter : pick(style.meters),
-          bpm: locks.bpm ? p.bpm : between(style.bpm[0], style.bpm[1]),
-        };
-      }
-      if (key === "bpm") return { ...p, bpm: between(p.style.bpm[0], p.style.bpm[1]) };
-      if (key === "meter") return { ...p, meter: pick(p.style.meters) };
-      if (key === "structure") return { ...p, structure: pick(STRUCTURES) };
-      if (key === "rule") return { ...p, rule: pick(RULES) };
-      if (key === "layer") return { ...p, layer: pick(LAYERS) };
-      if (key === "tonal") return { ...p, tonal: `${pick(TONAL.keys)} ${pick(TONAL.modes)}` };
-      return p;
-    });
-  };
+  const rollUnlocked = () => setS((p) => rollAll(p, locks));
+  const rollOne = (key) => setS((p) => rollRow(p, key, locks));
   const toggle = (key) => setLocks((l) => ({ ...l, [key]: !l[key] }));
+
+  /* A groove picked by hand goes into the roll with its meter and locks, so the next roll keeps it. */
+  const takeGroove = (g) => {
+    const next = { ...s, groove: g, meter: g.meter };
+    setS(next);
+    setLocks((l) => ({ ...l, groove: true }));
+    setSaid({ where: "bank-use", ok: true, text: "", s: next, shown });
+  };
+
+  /* From the daily thought into the roller. */
+  const openPrompt = (roll) => {
+    setS(roll);
+    setLocks(NO_LOCKS);
+    go(null);
+  };
+  const aroundGroove = (g) => {
+    setS(rollAround(g));
+    setLocks({ ...NO_LOCKS, groove: true });
+    go(null);
+  };
+  const withRule = (rule) => {
+    setS((p) => ({ ...rollAll(p, NO_LOCKS), rule }));
+    setLocks({ ...NO_LOCKS, rule: true });
+    go(null);
+  };
+
+  const notices = chartNotices(s);
+  const grooveChoices = s.groove ? groovesFor(s.meter).length : 0;
 
   /* --------------------------------- ui ---------------------------------- */
   return (
@@ -407,209 +766,304 @@ export default function Bones({ initial = {} }) {
           <p className="bones-mono" style={{ fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase", color: C.inkSoft, margin: "8px 0 0" }}>
             Drums first · then everything else
           </p>
+          <nav aria-label="Views" style={{ display: "flex", gap: 6, marginTop: 14 }}>
+            <ViewLink current={!view} href={addressFor(null)} onGo={() => go(null)}>
+              Roller
+            </ViewLink>
+            <ViewLink current={Boolean(view)} href={addressFor("today")} onGo={() => go("today")}>
+              Today's thought
+            </ViewLink>
+          </nav>
         </header>
 
-        {/* tempo card — the signature */}
-        <section
-          style={{
-            background: C.pine,
-            color: C.paper,
-            borderRadius: 6,
-            padding: "18px 18px 16px",
-            display: "flex",
-            alignItems: "center",
-            gap: 18,
-            flexWrap: "wrap",
-          }}
-        >
-          <div style={{ position: "relative", flexShrink: 0 }}>
-            <button
-              onClick={playing ? stop : start}
-              className="bones-btn"
-              disabled={s.meter === "free"}
-              aria-label={playing ? "Stop click" : "Start click"}
+        {view && thought && (
+          <Daily
+            thought={thought}
+            shown={shown}
+            today={today}
+            go={go}
+            onOpenPrompt={openPrompt}
+            onAround={aroundGroove}
+            onWithRule={withRule}
+            copy={copy}
+            said={said}
+            live={live}
+          />
+        )}
+
+        {!view && (
+          <>
+            {/* tempo card — the signature */}
+            <section
               style={{
-                width: 62,
-                height: 62,
-                borderRadius: "50%",
-                border: `2px solid ${C.amber}`,
-                background: playing ? C.amber : "transparent",
-                color: playing ? C.pine : C.amber,
-                fontSize: 20,
-                cursor: s.meter === "free" ? "not-allowed" : "pointer",
-                opacity: s.meter === "free" ? 0.35 : 1,
+                background: C.pine,
+                color: C.paper,
+                borderRadius: 6,
+                padding: "18px 18px 16px",
+                display: "flex",
+                alignItems: "center",
+                gap: 18,
+                flexWrap: "wrap",
               }}
             >
-              {playing ? "■" : "▶"}
-            </button>
-            {playing && (
-              <span
-                key={`${beat}-${Date.now()}`}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  borderRadius: "50%",
-                  border: `2px solid ${beat === 0 ? C.signal : C.amber}`,
-                  animation: "bones-pulse .35s ease-out",
-                  pointerEvents: "none",
-                }}
-              />
-            )}
-          </div>
-
-          <div style={{ flex: 1, minWidth: 150 }}>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-              <span className="bones-display" style={{ fontSize: 58, lineHeight: 0.85 }}>{s.bpm}</span>
-              <span className="bones-mono" style={{ fontSize: 12, letterSpacing: ".16em", opacity: 0.7 }}>BPM</span>
-            </div>
-            <div className="bones-mono" style={{ fontSize: 13, marginTop: 6, letterSpacing: ".1em", color: C.amber }}>
-              {s.meter.toUpperCase()} {s.meter !== "free" && `· ${beatsPerBar} PER BAR`}
-            </div>
-          </div>
-
-          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <button onClick={() => setS((p) => ({ ...p, bpm: Math.max(30, p.bpm - 1) }))} className="bones-btn bones-mono" aria-label="Slower"
-              style={{ width: 34, height: 34, borderRadius: 3, border: `1px solid rgba(233,227,211,.35)`, background: "transparent", color: C.paper, cursor: "pointer", fontSize: 16 }}>−</button>
-            <button onClick={() => setS((p) => ({ ...p, bpm: Math.min(260, p.bpm + 1) }))} className="bones-btn bones-mono" aria-label="Faster"
-              style={{ width: 34, height: 34, borderRadius: 3, border: `1px solid rgba(233,227,211,.35)`, background: "transparent", color: C.paper, cursor: "pointer", fontSize: 16 }}>+</button>
-          </div>
-        </section>
-
-        {/* structure map */}
-        <section style={{ marginTop: 22 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 8 }}>
-            <div>
-              <div className="bones-mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: C.inkSoft }}>Structure</div>
-              <div style={{ fontSize: 17, fontWeight: 600 }}>{s.structure.name}</div>
-            </div>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button onClick={() => rollOne("structure")} disabled={locks.structure} className="bones-btn bones-mono" aria-label="Reroll Structure"
-                style={{ width: 30, height: 24, borderRadius: 3, border: `1px solid rgba(30,28,24,.22)`, background: "transparent", color: locks.structure ? "rgba(30,28,24,.2)" : C.ink, cursor: locks.structure ? "not-allowed" : "pointer" }}>↻</button>
-              <Lock on={locks.structure} onClick={() => toggle("structure")} />
-            </div>
-          </div>
-          <BarMap structure={s.structure} />
-        </section>
-
-        {/* parameter rows */}
-        <section style={{ marginTop: 20 }}>
-          <Row label="Style" value={s.style.name} sub={s.style.feel} locked={locks.style} onLock={() => toggle("style")} onReroll={() => rollOne("style")} />
-          <Row label="Groove rule" value={s.rule} sub="Non-negotiable. Write around it." locked={locks.rule} onLock={() => toggle("rule")} onReroll={() => rollOne("rule")} />
-          <Row label="Next layer" value={s.layer} sub="What goes on after the drums are down" locked={locks.layer} onLock={() => toggle("layer")} onReroll={() => rollOne("layer")} />
-          <Row label="Tonal seed" value={s.tonal} sub="Optional — ignore it if the drums say otherwise" locked={locks.tonal} onLock={() => toggle("tonal")} onReroll={() => rollOne("tonal")} />
-        </section>
-
-        {/* roll */}
-        <button
-          onClick={roll}
-          className="bones-btn bones-display"
-          style={{
-            width: "100%",
-            marginTop: 22,
-            padding: "18px 0",
-            background: C.ink,
-            color: C.paper,
-            border: "none",
-            borderRadius: 5,
-            fontSize: 24,
-            letterSpacing: ".06em",
-            textTransform: "uppercase",
-            cursor: "pointer",
-          }}
-        >
-          Roll unlocked
-        </button>
-        <p className="bones-mono" style={{ fontSize: 10.5, color: C.inkSoft, textAlign: "center", marginTop: 8, letterSpacing: ".06em" }}>
-          LOCK WHAT YOU WANT TO KEEP · REROLL ONE AT A TIME WITH ↻
-        </p>
-
-        {/* save */}
-        <section style={{ marginTop: 30, background: C.paperDeep, borderRadius: 6, padding: 16 }}>
-          <div className="bones-mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: C.inkSoft, marginBottom: 8 }}>
-            Keep this one
-          </div>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="What came out of it? Ableton project name, bar count, what to fix…"
-            rows={2}
-            style={{
-              width: "100%",
-              background: C.paper,
-              border: `1px solid rgba(30,28,24,.18)`,
-              borderRadius: 4,
-              padding: 10,
-              fontSize: 14,
-              color: C.ink,
-              fontFamily: "inherit",
-              resize: "vertical",
-            }}
-          />
-          <button
-            onClick={saveTake}
-            disabled={saving}
-            className="bones-btn bones-mono"
-            style={{
-              marginTop: 10,
-              padding: "11px 20px",
-              background: C.signal,
-              color: C.paper,
-              border: "none",
-              borderRadius: 4,
-              fontSize: 12,
-              letterSpacing: ".12em",
-              textTransform: "uppercase",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            {saving ? "Saving…" : "Save take"}
-          </button>
-          {!storageOk && (
-            <div role="status" style={{ fontSize: 13, color: C.signal, marginTop: 8, lineHeight: 1.4 }}>
-              This browser wouldn't store the take, so it will be gone when the page closes.
-            </div>
-          )}
-        </section>
-
-        {/* takes */}
-        <section style={{ marginTop: 28 }}>
-          <div className="bones-mono" style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: C.inkSoft, marginBottom: 10 }}>
-            Saved takes {takes.length > 0 && `(${takes.length})`}
-          </div>
-          {!loaded && <div style={{ fontSize: 14, color: C.inkSoft }}>Loading…</div>}
-          {loaded && takes.length === 0 && (
-            <div style={{ fontSize: 14, color: C.inkSoft, lineHeight: 1.5, borderTop: `1px solid rgba(30,28,24,.14)`, paddingTop: 12 }}>
-              Nothing saved yet. Roll a set of parameters, track the drums, then save it so you know where the song came from.
-            </div>
-          )}
-          {takes.map((t) => (
-            <div key={t.id} style={{ borderTop: `1px solid rgba(30,28,24,.14)`, padding: "12px 0", display: "flex", gap: 12 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="bones-mono" style={{ fontSize: 11, color: C.inkSoft, letterSpacing: ".06em" }}>
-                  {t.date} · {t.bpm} BPM · {t.meter} · {t.tonal}
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 600, marginTop: 3 }}>
-                  {t.style} — {t.structure}
-                </div>
-                <div style={{ fontSize: 13, color: C.inkSoft, marginTop: 3, lineHeight: 1.45 }}>
-                  {t.rule} → {t.layer}
-                </div>
-                {t.note && (
-                  <div style={{ fontSize: 13, marginTop: 6, paddingLeft: 10, borderLeft: `2px solid ${C.amber}`, lineHeight: 1.45 }}>{t.note}</div>
+              <div style={{ position: "relative", flexShrink: 0 }}>
+                <button
+                  onClick={playing ? stop : start}
+                  className="bones-btn"
+                  disabled={s.meter === "free"}
+                  aria-label={playing ? "Stop click" : "Start click"}
+                  style={{
+                    width: 62,
+                    height: 62,
+                    borderRadius: "50%",
+                    border: `2px solid ${C.amber}`,
+                    background: playing ? C.amber : "transparent",
+                    color: playing ? C.pine : C.amber,
+                    fontSize: 20,
+                    cursor: s.meter === "free" ? "not-allowed" : "pointer",
+                    opacity: s.meter === "free" ? 0.35 : 1,
+                  }}
+                >
+                  {playing ? "■" : "▶"}
+                </button>
+                {playing && (
+                  <span
+                    key={`${beat}-${Date.now()}`}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      borderRadius: "50%",
+                      border: `2px solid ${beat === 0 ? C.signal : C.amber}`,
+                      animation: "bones-pulse .35s ease-out",
+                      pointerEvents: "none",
+                    }}
+                  />
                 )}
               </div>
+
+              <div style={{ flex: 1, minWidth: 150 }}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                  <span data-row="Tempo" className="bones-display" style={{ fontSize: 58, lineHeight: 0.85 }}>{s.bpm}</span>
+                  <span className="bones-mono" style={{ fontSize: 12, letterSpacing: ".16em", opacity: 0.7 }}>BPM</span>
+                </div>
+                <div data-row="Meter" data-meter={s.meter} className="bones-mono" style={{ fontSize: 13, marginTop: 6, letterSpacing: ".1em", color: C.amber }}>
+                  {s.meter.toUpperCase()} {s.meter !== "free" && `· ${beatsPerBar} PER BAR`}
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <button onClick={() => setS((p) => ({ ...p, bpm: Math.max(30, p.bpm - 1) }))} className="bones-btn bones-mono" aria-label="Slower"
+                  style={{ width: 34, height: 34, borderRadius: 3, border: `1px solid rgba(233,227,211,.35)`, background: "transparent", color: C.paper, cursor: "pointer", fontSize: 16 }}>−</button>
+                <button onClick={() => setS((p) => ({ ...p, bpm: Math.min(260, p.bpm + 1) }))} className="bones-btn bones-mono" aria-label="Faster"
+                  style={{ width: 34, height: 34, borderRadius: 3, border: `1px solid rgba(233,227,211,.35)`, background: "transparent", color: C.paper, cursor: "pointer", fontSize: 16 }}>+</button>
+              </div>
+            </section>
+
+            {/* structure map */}
+            <section style={{ marginTop: 22 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 8 }}>
+                <div>
+                  <div className="bones-mono" style={labelStyle}>Structure</div>
+                  <div data-row="Structure" style={{ fontSize: 17, fontWeight: 600 }}>{s.structure.name}</div>
+                </div>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <Reroll label="Structure" onClick={() => rollOne("structure")} disabled={locks.structure} />
+                  <Lock on={locks.structure} onClick={() => toggle("structure")} what="Structure" />
+                </div>
+              </div>
+              <BarMap structure={s.structure} />
+            </section>
+
+            {/* parameter rows */}
+            <section style={{ marginTop: 20 }}>
+              <Row label="Style" value={s.style.name} sub={s.style.feel} locked={locks.style} onLock={() => toggle("style")} onReroll={() => rollOne("style")} />
+              <Row label="Groove rule" value={s.rule} sub="Non-negotiable. Write around it." locked={locks.rule} onLock={() => toggle("rule")} onReroll={() => rollOne("rule")} />
+
+              {/* starting groove */}
+              <div className="bones-row" style={{ padding: "14px 0", borderTop: hair }}>
+                <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="bones-mono" style={{ ...labelStyle, marginBottom: 4 }}>
+                      Starting groove
+                    </div>
+                    <div data-row="Starting groove" style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: C.ink }}>{s.groove ? s.groove.name : "None in free time"}</div>
+                    <div style={{ fontSize: 13, color: C.inkSoft, marginTop: 3, lineHeight: 1.4 }}>
+                      {s.groove ? grooveMeta(s.groove) : "No click and no grid. Play it out of time."}
+                      {s.groove && locks.groove ? " · locked, so the meter stays too" : ""}
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 6, paddingTop: 14 }}>
+                    <Reroll label="Starting groove" onClick={() => rollOne("groove")} disabled={locks.groove || grooveChoices < 2} />
+                    <Lock on={Boolean(locks.groove && s.groove)} onClick={() => toggle("groove")} disabled={!s.groove} what="Starting groove" />
+                  </div>
+                </div>
+                {s.groove && (
+                  <>
+                    <Grid groove={s.groove} />
+                    <p style={{ fontSize: 13.5, lineHeight: 1.45, margin: "8px 0 0" }}>{s.groove.note}</p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginTop: 10 }}>
+                      <Small onClick={() => copy("grid", grooveText(s.groove))}>Copy grid</Small>
+                      <span style={{ fontSize: 12.5, color: C.inkSoft, lineHeight: 1.4, flex: 1, minWidth: 180 }}>
+                        A first bar to play. Where it breaks the rule, the rule wins.
+                      </span>
+                    </div>
+                    <Said said={said} where="grid" live={live} ok="Grid copied." />
+                  </>
+                )}
+              </div>
+
+              <Row label="Next layer" value={s.layer} sub="What goes on after the drums are down" locked={locks.layer} onLock={() => toggle("layer")} onReroll={() => rollOne("layer")} />
+              <Row label="Tonal seed" value={s.tonal} sub="Optional — ignore it if the drums say otherwise" locked={locks.tonal} onLock={() => toggle("tonal")} onReroll={() => rollOne("tonal")} />
+            </section>
+
+            {/* roll */}
+            <button
+              onClick={rollUnlocked}
+              className="bones-btn bones-display"
+              style={{
+                width: "100%",
+                marginTop: 22,
+                padding: "18px 0",
+                background: C.ink,
+                color: C.paper,
+                border: "none",
+                borderRadius: 5,
+                fontSize: 24,
+                letterSpacing: ".06em",
+                textTransform: "uppercase",
+                cursor: "pointer",
+              }}
+            >
+              Roll unlocked
+            </button>
+            <p className="bones-mono" style={{ fontSize: 10.5, color: C.inkSoft, textAlign: "center", marginTop: 8, letterSpacing: ".06em" }}>
+              LOCK WHAT YOU WANT TO KEEP · REROLL ONE AT A TIME WITH ↻
+            </p>
+
+            {/* drum charts */}
+            <section style={{ marginTop: 26, border: "1px solid rgba(30,28,24,.22)", borderRadius: 6, padding: 16 }}>
+              <div className="bones-mono" style={{ ...labelStyle, marginBottom: 6 }}>
+                Take it to Drum charts
+              </div>
+              <p style={{ fontSize: 14, lineHeight: 1.5, margin: 0 }}>
+                Copy this roll as a chart. The structure becomes the sections, the starting groove goes on the first one, and the feel, rule, layer and
+                tonal seed ride along in the notes.
+              </p>
+              {notices.length > 0 && (
+                <ul style={{ margin: "10px 0 0", paddingLeft: 18, fontSize: 13, color: C.inkSoft, lineHeight: 1.5 }}>
+                  {notices.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              )}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginTop: 12 }}>
+                <Small tone="pine" onClick={() => copy("chart", backupText(songFromRoll(s)))}>
+                  Copy as a chart
+                </Small>
+                {DRUM_CHARTS_URL && (
+                  <a href={DRUM_CHARTS_URL} target="_blank" rel="noopener" style={{ fontSize: 14 }}>
+                    Open Drum charts
+                  </a>
+                )}
+              </div>
+              <Said said={said} where="chart" live={live} ok={`Copied. ${PASTE_STEPS}`} />
+            </section>
+
+            {/* save */}
+            <section style={{ marginTop: 30, background: C.paperDeep, borderRadius: 6, padding: 16 }}>
+              <div className="bones-mono" style={{ ...labelStyle, marginBottom: 8 }}>
+                Keep this one
+              </div>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="What came out of it? Ableton project name, bar count, what to fix…"
+                aria-label="Note for this take"
+                rows={2}
+                style={{
+                  width: "100%",
+                  background: C.paper,
+                  border: `1px solid rgba(30,28,24,.18)`,
+                  borderRadius: 4,
+                  padding: 10,
+                  fontSize: 14,
+                  color: C.ink,
+                  fontFamily: "inherit",
+                  resize: "vertical",
+                }}
+              />
               <button
-                onClick={() => deleteTake(t.id)}
-                aria-label="Delete take"
+                onClick={saveTake}
+                disabled={saving}
                 className="bones-btn bones-mono"
-                style={{ border: "none", background: "transparent", color: C.inkSoft, cursor: "pointer", fontSize: 14, height: 24 }}
+                style={{
+                  marginTop: 10,
+                  padding: "11px 20px",
+                  background: C.signal,
+                  color: C.paper,
+                  border: "none",
+                  borderRadius: 4,
+                  fontSize: 12,
+                  letterSpacing: ".12em",
+                  textTransform: "uppercase",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
               >
-                ×
+                {saving ? "Saving…" : "Save take"}
               </button>
-            </div>
-          ))}
-        </section>
+              {!storageOk && (
+                <div role="status" style={{ fontSize: 13, color: C.signal, marginTop: 8, lineHeight: 1.4 }}>
+                  This browser wouldn't store the take, so it will be gone when the page closes.
+                </div>
+              )}
+            </section>
+
+            {/* takes */}
+            <section style={{ marginTop: 28 }}>
+              <div className="bones-mono" style={{ ...labelStyle, marginBottom: 10 }}>
+                Saved takes {takes.length > 0 && `(${takes.length})`}
+              </div>
+              {!loaded && <div style={{ fontSize: 14, color: C.inkSoft }}>Loading…</div>}
+              {loaded && takes.length === 0 && (
+                <div style={{ fontSize: 14, color: C.inkSoft, lineHeight: 1.5, borderTop: hair, paddingTop: 12 }}>
+                  Nothing saved yet. Roll a set of parameters, track the drums, then save it so you know where the song came from.
+                </div>
+              )}
+              {takes.map((t) => (
+                <div key={t.id} style={{ borderTop: hair, padding: "12px 0", display: "flex", gap: 12 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="bones-mono" style={{ fontSize: 11, color: C.inkSoft, letterSpacing: ".06em" }}>
+                      {t.date} · {t.bpm} BPM · {t.meter} · {t.tonal}
+                    </div>
+                    <div style={{ fontSize: 15, fontWeight: 600, marginTop: 3 }}>
+                      {t.style} — {t.structure}
+                    </div>
+                    <div style={{ fontSize: 13, color: C.inkSoft, marginTop: 3, lineHeight: 1.45 }}>
+                      {t.rule} → {t.layer}
+                    </div>
+                    {t.groove && (
+                      <div style={{ fontSize: 13, color: C.inkSoft, marginTop: 3, lineHeight: 1.45 }}>Starting groove: {t.groove}</div>
+                    )}
+                    {t.note && (
+                      <div style={{ fontSize: 13, marginTop: 6, paddingLeft: 10, borderLeft: `2px solid ${C.amber}`, lineHeight: 1.45 }}>{t.note}</div>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => deleteTake(t.id)}
+                    aria-label="Delete take"
+                    className="bones-btn bones-mono"
+                    style={{ border: "none", background: "transparent", color: C.inkSoft, cursor: "pointer", fontSize: 14, height: 24 }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </section>
+
+            <GrooveBank current={s.groove} onUse={takeGroove} copy={copy} said={said} live={live} />
+          </>
+        )}
       </div>
     </div>
   );
