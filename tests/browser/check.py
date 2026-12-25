@@ -272,14 +272,34 @@ def main():
         # the groove bank
         page.locator("summary", has_text="Groove bank").click()
         page.get_by_role("button", name=re.compile(r"^Seven Dwarfs")).click()
-        page.get_by_role("button", name="Put it in the roll").click()
-        check("a groove put in the roll shows there with its meter, locked", row(page, "Starting groove") == "Seven Dwarfs" and page.locator('[data-row="Meter"]').get_attribute("data-meter") == "7/8" and page.get_by_role("button", name="Unlock Starting groove").count() == 1)
-        check("and the page says what happened", page.get_by_text("In the roll and locked").count() == 1)
+        kept = {k: row(page, k) for k in ("Style", "Groove rule", "Next layer", "Tonal seed", "Structure", "Tempo")}
+        page.get_by_role("button", name="Put it in this roll").click()
+        page.wait_for_timeout(700)
+        check("a groove put in this roll shows there with its meter, locked, and the rest of the roll is left alone",
+              row(page, "Starting groove") == "Seven Dwarfs" and page.locator('[data-row="Meter"]').get_attribute("data-meter") == "7/8"
+              and page.get_by_role("button", name="Unlock Starting groove").count() == 1 and all(row(page, k) == v for k, v in kept.items()))
+        check("the page goes to the groove in the roll and says what happened",
+              page.get_by_text("From the groove bank, and locked").count() == 1 and page.locator('[data-row="Starting groove"]').first.evaluate("el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }"))
         for _ in range(10):
             page.get_by_role("button", name="Roll unlocked").click()
-        check("the next rolls build around it", row(page, "Starting groove") == "Seven Dwarfs" and page.locator('[data-row="Meter"]').get_attribute("data-meter") == "7/8")
+        check("later rolls keep it", row(page, "Starting groove") == "Seven Dwarfs" and page.locator('[data-row="Meter"]').get_attribute("data-meter") == "7/8")
         shot(page, "bank-open-390")
-        nameless = page.evaluate("""() => [...document.querySelectorAll('button, a')].filter(b => !(b.innerText || '').trim() && !b.getAttribute('aria-label')).length""")
+        page.get_by_role("button", name=re.compile(r"^Polite Punk")).click()
+        page.get_by_role("button", name="Roll a song around it").click()
+        page.wait_for_timeout(700)
+        check("a song rolled around a groove from the bank starts at its home tempo with the groove locked",
+              row(page, "Starting groove") == "Polite Punk" and row(page, "Tempo") == "170" and page.locator('[data-row="Meter"]').get_attribute("data-meter") == "4/4"
+              and page.get_by_role("button", name="Unlock Starting groove").count() == 1)
+        # the click stops when the roller is left
+        page.get_by_role("button", name="Start click").click()
+        page.wait_for_timeout(150)
+        was_playing = page.get_by_role("button", name="Stop click").count() == 1
+        page.get_by_role("link", name="Daily thought").click()
+        page.wait_for_selector("h2")
+        page.get_by_role("link", name="Roller").click()
+        page.wait_for_selector("text=Roll unlocked")
+        check("the click stops when the roller is left", was_playing and page.get_by_role("button", name="Start click").count() == 1)
+        nameless = page.evaluate("""() => [...document.querySelectorAll('button, a')].filter(b => !(b.textContent || '').trim() && !b.getAttribute('aria-label')).length""")
         check("every button and link has a name", nameless == 0, str(nameless))
         ctx.close()
 

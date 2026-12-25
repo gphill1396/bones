@@ -82,9 +82,13 @@ function withGroove(roll) {
   return { ...roll, groove: rollGroove(roll.meter, Math.random, { bpm: roll.bpm }) };
 }
 
-/* A groove's home tempo counts the pulse, which in 6/8 and 12/8 is the dotted quarter. */
+/* A groove's home tempo counts the pulse: the dotted quarter in 6/8 and 12/8, the quarter note everywhere else.
+   In a meter written over 4 that is also what the click counts, so the number needs no unit there. */
 const DOTTED = { "6/8": true, "12/8": true };
-const grooveMeta = (g) => `${g.label} · home tempo ${g.bpm}${DOTTED[g.meter] ? " to the dotted quarter" : ""}`;
+function grooveMeta(g) {
+  const unit = DOTTED[g.meter] ? " to the dotted quarter" : /\/4$/.test(g.meter) ? "" : " to the quarter note";
+  return `${g.label} · home tempo ${g.bpm}${unit}`;
+}
 
 const PASTE_STEPS = 'In Drum charts, go to Your songs, open "Bring charts in from a backup", paste, then press "Add these charts".';
 
@@ -468,7 +472,7 @@ function Daily({ thought, shown, today, go, onOpenPrompt, onAround, onWithRule, 
 }
 
 /* Every groove Bones can roll, by family. One opens at a time. */
-function GrooveBank({ current, onUse, copy, said, live }) {
+function GrooveBank({ current, onUse, onAround, copy, said, live }) {
   const [open, setOpen] = useState(null);
   const families = useMemo(() => {
     const out = [];
@@ -489,7 +493,7 @@ function GrooveBank({ current, onUse, copy, said, live }) {
         Groove bank · {GROOVES.length} grooves
       </summary>
       <p style={{ fontSize: 13.5, color: C.inkSoft, lineHeight: 1.5, margin: "10px 0 0" }}>
-        Every starting groove Bones can roll. Put one in the roll and it locks, so the next roll builds the song around it.
+        Every starting groove Bones can roll. Roll a song around one, or put it in the roll you have. Either way it locks, so later rolls keep it.
       </p>
       {families.map((family) => (
         <div key={family.name} style={{ marginTop: 18 }}>
@@ -540,8 +544,11 @@ function GrooveBank({ current, onUse, copy, said, live }) {
                     <Grid groove={g} />
                     <p style={{ fontSize: 13.5, lineHeight: 1.45, margin: "8px 0 0" }}>{g.note}</p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-                      <Small tone="pine" onClick={() => onUse(g)} disabled={inRoll}>
-                        Put it in the roll
+                      <Small tone="pine" onClick={() => onAround(g)}>
+                        Roll a song around it
+                      </Small>
+                      <Small onClick={() => onUse(g)} disabled={inRoll}>
+                        Put it in this roll
                       </Small>
                       <Small onClick={() => copy("bank-grid", grooveText(g))}>Copy grid</Small>
                       {song && <Small onClick={() => copy("bank-chart", backupText(song))}>Copy as a chart</Small>}
@@ -551,7 +558,6 @@ function GrooveBank({ current, onUse, copy, said, live }) {
                         Drum charts has no {g.meter}, so this grid stays in Bones.
                       </p>
                     )}
-                    <Said said={said} where="bank-use" live={live} ok="In the roll and locked. Roll unlocked builds the rest of the song around it." />
                     <Said said={said} where="bank-grid" live={live} ok="Grid copied." />
                     <Said said={said} where="bank-chart" live={live} ok={`Copied as a chart. ${PASTE_STEPS}`} />
                   </div>
@@ -710,6 +716,11 @@ export default function Bones({ initial = {} }) {
     }
   }, []);
 
+  /* The click belongs to the roller: leaving it stops the click, since its stop button goes with it. */
+  useEffect(() => {
+    if (view) stop();
+  }, [view, stop]);
+
   const shown = view === "today" ? today : view;
   const thought = useMemo(() => (shown ? dailyThought(shown) : null), [shown]);
 
@@ -724,12 +735,34 @@ export default function Bones({ initial = {} }) {
   const rollOne = (key) => setS((p) => rollRow(p, key, locks));
   const toggle = (key) => setLocks((l) => ({ ...l, [key]: !l[key] }));
 
-  /* A groove picked by hand goes into the roll with its meter and locks, so the next roll keeps it. */
+  /* The roll is at the top of the page; the bank is at the bottom. After a groove is picked there, go and show it. */
+  const grooveRowRef = useRef(null);
+  const showGrooveRow = () => {
+    setTimeout(() => {
+      try {
+        const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        grooveRowRef.current.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+      } catch (e) {
+        /* stay where we are */
+      }
+    }, 0);
+  };
+
+  /* A groove picked by hand goes into the roll with its meter and locks, so later rolls keep it. */
   const takeGroove = (g) => {
     const next = { ...s, groove: g, meter: g.meter };
     setS(next);
     setLocks((l) => ({ ...l, groove: true }));
     setSaid({ where: "bank-use", ok: true, text: "", s: next, shown });
+    showGrooveRow();
+  };
+  /* The same, with the rest of the song rolled to suit it. */
+  const aroundFromBank = (g) => {
+    const next = rollAround(g);
+    setS(next);
+    setLocks({ ...NO_LOCKS, groove: true });
+    setSaid({ where: "bank-use", ok: true, text: "", s: next, shown });
+    showGrooveRow();
   };
 
   /* From the daily thought into the roller. */
@@ -771,7 +804,7 @@ export default function Bones({ initial = {} }) {
               Roller
             </ViewLink>
             <ViewLink current={Boolean(view)} href={addressFor("today")} onGo={() => go("today")}>
-              Today's thought
+              Daily thought
             </ViewLink>
           </nav>
         </header>
@@ -880,7 +913,7 @@ export default function Bones({ initial = {} }) {
               <Row label="Groove rule" value={s.rule} sub="Non-negotiable. Write around it." locked={locks.rule} onLock={() => toggle("rule")} onReroll={() => rollOne("rule")} />
 
               {/* starting groove */}
-              <div className="bones-row" style={{ padding: "14px 0", borderTop: hair }}>
+              <div ref={grooveRowRef} className="bones-row" style={{ padding: "14px 0", borderTop: hair }}>
                 <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="bones-mono" style={{ ...labelStyle, marginBottom: 4 }}>
@@ -908,6 +941,7 @@ export default function Bones({ initial = {} }) {
                       </span>
                     </div>
                     <Said said={said} where="grid" live={live} ok="Grid copied." />
+                    <Said said={said} where="bank-use" live={live} ok="From the groove bank, and locked. Roll unlocked keeps it and rerolls the rest." />
                   </>
                 )}
               </div>
@@ -1061,7 +1095,7 @@ export default function Bones({ initial = {} }) {
               ))}
             </section>
 
-            <GrooveBank current={s.groove} onUse={takeGroove} copy={copy} said={said} live={live} />
+            <GrooveBank current={s.groove} onUse={takeGroove} onAround={aroundFromBank} copy={copy} said={said} live={live} />
           </>
         )}
       </div>
