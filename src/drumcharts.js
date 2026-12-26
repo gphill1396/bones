@@ -25,9 +25,8 @@ export const CHART_SIGS = {
 };
 
 /* Limits Drum charts applies to what it is given. Text past these is cut off there, so it is kept short here.
-   These are the limits of its first version; the page has since made room for longer notes and cues,
-   and a chart that fits these fits both. A rehearsal mark is four characters at most. */
-export const CHART_LIMITS = { title: 120, artist: 120, notes: 600, name: 60, cue: 200, bars: 128, mark: 4 };
+   A rehearsal mark is four characters at most. */
+export const CHART_LIMITS = { title: 120, artist: 120, notes: 2000, name: 60, cue: 600, bars: 128, mark: 4 };
 
 function clampTempo(bpm) {
   return Math.max(30, Math.min(300, Math.round(bpm)));
@@ -78,6 +77,10 @@ export function pulseTempo(bpm, meter, sig) {
   return Math.round((bpm * shape.beats) / top);
 }
 
+function pulseExact(bpm, meter, sig) {
+  return Number.isInteger((bpm * CHART_SIGS[sig].beats) / parseInt(String(meter).split("/")[0], 10));
+}
+
 /** The tempo the chart will carry: the pulse tempo, held inside the 30 to 300 Drum charts allows. */
 export function chartTempo(bpm, meter, sig) {
   return clampTempo(pulseTempo(bpm, meter, sig));
@@ -91,6 +94,23 @@ export function chartSig(roll) {
   return { sig: "4/4", own: false, triplets: false };
 }
 
+/** The tempo of a chart written in 4/4 because Drum charts lacks the meter: the quarter note at the
+    speed the roll's click counts eighths or sixteenths, so 160 in 11/8 becomes 80. */
+function standInTempo(roll) {
+  const under = parseInt(String(roll.meter).split("/")[1], 10);
+  return Math.round(Number.isFinite(under) ? (roll.bpm * 4) / under : roll.bpm);
+}
+
+/** What the player needs to know while the chart is running, or "". It leads the first section's cue,
+    because the song's note is not on the Play page. */
+function playWarning(roll) {
+  const { sig, own } = chartSig(roll);
+  if (roll.meter === "free") return "Free time: leave the click off.";
+  const pulse = own ? pulseTempo(roll.bpm, roll.meter, sig) : standInTempo(roll);
+  const slow = pulse !== clampTempo(pulse) ? ` True tempo is ${pulse}.` : "";
+  return own ? slow.trim() : `Really in ${roll.meter}, so ignore the 4/4 accent.${slow}`;
+}
+
 /** Plain sentences about what changes on the way across, shown before the copy. Empty when nothing does. */
 export function chartNotices(roll) {
   const { sig, own, triplets } = chartSig(roll);
@@ -99,7 +119,11 @@ export function chartNotices(roll) {
     out.push(
       roll.meter === "free"
         ? "Drum charts has no free time, so the chart comes in as 4/4 with a note saying so. Treat its bar counts as a rough guide."
-        : `Drum charts has no ${roll.meter}, so the chart comes in as 4/4 with the real meter in its note. Bar counts are right; its running time is not.`
+        : `Drum charts has no ${roll.meter}, so the chart comes in as 4/4 with the real meter in its note. Bar counts are right; its running time is not. ${
+            standInTempo(roll) === clampTempo(standInTempo(roll))
+              ? `Its tempo is the quarter note, ${standInTempo(roll)}, which is the same speed as ${roll.bpm} here.`
+              : `The true quarter note is ${standInTempo(roll)}, slower than Drum charts goes, so the chart says ${clampTempo(standInTempo(roll))}.`
+          }`
     );
     if (roll.groove) out.push("The groove's grid stays in Bones; its name and note go across.");
     return out;
@@ -110,7 +134,7 @@ export function chartNotices(roll) {
   if (pulse !== there) {
     out.push(`Bones's click counts ${roll.meter} in eighth notes, which is ${pulse} a minute the way Drum charts counts. Drum charts stops at ${there}, so the chart says ${there} and its running time comes out wrong.`);
   } else if (there !== roll.bpm) {
-    out.push(`Bones's click counts ${roll.meter} in eighth notes and Drum charts counts the pulse, so ${roll.bpm} here is ${there} there. Same speed.`);
+    out.push(`Bones's click counts ${roll.meter} in eighth notes and Drum charts counts the pulse, so ${roll.bpm} here is ${there} there. ${pulseExact(roll.bpm, roll.meter, sig) ? "Same speed." : "Same speed, to the nearest whole number."}`);
   }
   return out;
 }
@@ -132,7 +156,7 @@ export function chartMarks(structure) {
 
 /** A roll as a Drum charts song: the structure becomes the sections, the groove goes on the first one. */
 export function songFromRoll(roll) {
-  const { sig, own } = chartSig(roll);
+  const { sig, own, triplets } = chartSig(roll);
   const groove = roll.groove || null;
   const grid = groove && own ? chartGrid(groove) : null;
   const fits = grid && grid.sig === sig;
@@ -150,7 +174,9 @@ export function songFromRoll(roll) {
     const there = chartTempo(roll.bpm, roll.meter, sig);
     if (pulse !== there) notes.push(`True tempo is ${pulse}; ${there} is as far as this page goes, so its times are off.`);
   }
+  if (triplets) notes.push("Rolled in 4/4 with a triplet groove, so it is written in 12/8: four beats either way.");
   const marks = chartMarks(roll.structure);
+  const opening = [playWarning(roll), groove ? chartCue(groove) : ""].filter(Boolean).join(" ");
   notes.push(`Feel: ${sentence(roll.style.feel)}`);
   notes.push(`Groove rule: ${sentence(roll.rule)}`);
   notes.push(`Next layer: ${sentence(roll.layer)}`);
@@ -159,7 +185,7 @@ export function songFromRoll(roll) {
   return {
     title: `${roll.style.name}: ${roll.structure.name}`.slice(0, CHART_LIMITS.title),
     artist: "Rolled in Bones",
-    bpm: own ? chartTempo(roll.bpm, roll.meter, sig) : clampTempo(roll.bpm),
+    bpm: own ? chartTempo(roll.bpm, roll.meter, sig) : clampTempo(standInTempo(roll)),
     sig,
     notes: notes.join(" ").slice(0, CHART_LIMITS.notes),
     sections: roll.structure.map.map(([name, bars], i) => ({
@@ -167,7 +193,7 @@ export function songFromRoll(roll) {
       mark: marks[i],
       bars,
       repeat: 1,
-      cue: i === 0 && groove ? chartCue(groove).slice(0, CHART_LIMITS.cue) : "",
+      cue: i === 0 ? opening.slice(0, CHART_LIMITS.cue) : "",
       groove: i === 0 && fits ? { hh: grid.hh, sn: grid.sn, kk: grid.kk } : null,
     })),
   };
@@ -191,7 +217,7 @@ export function songFromGroove(groove) {
   };
 }
 
-/** The text Drum charts accepts under "Bring charts in from a backup". */
+/** The text Drum charts accepts under "Back up, or bring charts in". */
 export function backupText(song) {
   return JSON.stringify({ songs: [song] });
 }

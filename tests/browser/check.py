@@ -257,7 +257,7 @@ def main():
             song = None
         check("Copy as a chart gives one song named for the roll, with a section for each part of the structure",
               bool(song) and song["title"] == f"{style}: {structure}" and len(song["sections"]) >= 4 and song["sections"][0]["groove"] is not None, how)
-        check("after copying, the page says where to paste it", page.get_by_text("Bring charts in from a backup").count() >= 1 or how == "by hand")
+        check("after copying, the page says where to paste it", page.get_by_text("Back up, or bring charts in").count() >= 1 or how == "by hand")
         shot(page, "roller-after-copy-390")
 
         if args.drum_charts and song:
@@ -400,7 +400,7 @@ def main():
         ctx = new_context()
         page = ctx.new_page()
         watch(page, "today")
-        page.clock.install(time=datetime.datetime(2026, 12, 26, 4, 59, 20, tzinfo=datetime.timezone.utc))  # 11:59:20 PM on Dec 25 in Ohio
+        page.clock.install(time=datetime.datetime(2026, 12, 26, 4, 59, 20, tzinfo=datetime.timezone.utc))  # 11:59:20 PM on Dec 25 in New York
         page.goto(f"{base}/?daily")
         page.wait_for_selector("h2")
         top = page.locator("section").first.inner_text().upper()

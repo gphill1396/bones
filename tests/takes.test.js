@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { TAKES_KEY, MAX_TAKES, loadTakes, storeTakes, takeFrom, withTake } from "../src/takes.js";
+import { TAKES_KEY, MAX_TAKES, loadTakes, readTakes, storeTakes, takeFrom, mergeTakes } from "../src/takes.js";
 import { rollAll, NO_LOCKS } from "../src/roll.js";
 import { grooveById } from "../src/grooves.js";
 import { STYLES } from "../src/data.js";
@@ -42,7 +42,7 @@ test("a new take goes on top and leaves the first version's takes as they were",
   const box = storage({ [TAKES_KEY]: V1_RAW });
   const old = loadTakes(box);
   const roll = rollAll({}, NO_LOCKS, seeded("take"));
-  const next = withTake(old, takeFrom(roll, "  kept the verse  ", new Date(2026, 11, 25, 10, 30)));
+  const next = mergeTakes(old, old, { added: [takeFrom(roll, "  kept the verse  ", new Date(2026, 11, 25, 10, 30))] });
   assert.equal(storeTakes(box, next), true);
   const back = loadTakes(box);
   assert.equal(back.length, 3);
@@ -68,7 +68,7 @@ test("a take has the first version's fields in its order, then the groove's name
 
 test("the list holds the most recent sixty", () => {
   let takes = [];
-  for (let i = 0; i < MAX_TAKES + 5; i++) takes = withTake(takes, { id: i });
+  for (let i = 0; i < MAX_TAKES + 5; i++) takes = mergeTakes(takes, takes, { added: [{ id: i }] });
   assert.equal(takes.length, MAX_TAKES);
   assert.equal(takes[0].id, MAX_TAKES + 4);
   assert.equal(takes[MAX_TAKES - 1].id, 5);
@@ -83,4 +83,25 @@ test("storage that is missing, broken or full never throws: it reads as empty an
   assert.deepEqual(loadTakes(refusing), []);
   assert.equal(storeTakes(refusing, [{ id: 1 }]), false);
   assert.equal(storeTakes(null, []), false);
+});
+
+test("a change starts from what is stored now, so another tab's saves and deletes stand", () => {
+  const ids = (list) => list.map((t) => t.id);
+  const shown = [{ id: 2 }, { id: 1 }];
+  // Another tab deleted 1 and saved 3; this tab adds 4.
+  assert.deepEqual(ids(mergeTakes([{ id: 3 }, { id: 2 }], shown, { added: [{ id: 4 }] })), [4, 3, 2]);
+  assert.deepEqual(ids(mergeTakes([{ id: 3 }, { id: 2 }], shown, { deleted: [2] })), [3]);
+  // A take the browser refused earlier goes in with the next one, once, and nothing deleted comes back.
+  assert.deepEqual(ids(mergeTakes([{ id: 3 }, { id: 2 }], [{ id: 4 }, ...shown], { added: [{ id: 5 }, { id: 4 }] })), [5, 4, 3, 2]);
+  assert.deepEqual(ids(mergeTakes([{ id: 4 }, { id: 3 }], shown, { added: [{ id: 4 }] })), [4, 3]);
+});
+
+test("when nothing can be read, the takes on screen are kept; an empty list means they were all deleted", () => {
+  const shown = [{ id: 2 }, { id: 1 }];
+  for (const start of [{}, { [TAKES_KEY]: "{broken" }, { [TAKES_KEY]: '"text"' }]) {
+    assert.equal(readTakes(storage(start)), null);
+    assert.deepEqual(mergeTakes(readTakes(storage(start)), shown, { added: [{ id: 3 }] }).map((t) => t.id), [3, 2, 1]);
+  }
+  assert.deepEqual(readTakes(storage({ [TAKES_KEY]: "[]" })), []);
+  assert.deepEqual(mergeTakes([], shown, { added: [{ id: 3 }] }).map((t) => t.id), [3]);
 });

@@ -82,10 +82,13 @@ test("rules and grooves each go through their whole list before one comes round 
     assert.ok(new Set(list).size === size, "every one shows up");
   }
   for (const [length, salt] of [[RULES.length, "bones:rule"], [GROOVES.length, "bones:groove"], [5, "small"]]) {
-    for (let lap = 0; lap < 60; lap++) {
-      const picks = Array.from({ length }, (_, i) => lapPick(lap * length + i, length, salt));
-      assert.equal(new Set(picks).size, length, "a lap holds each item once");
-      assert.notEqual(picks[0], lapPick(lap * length - 1, length, salt), "a lap never opens on the item the last one closed on");
+    for (let turn = -2 * length; turn < 60 * length; turn += length) {
+      const picks = Array.from({ length }, (_, i) => lapPick(turn + i, length, salt));
+      assert.equal(new Set(picks).size, length, "the same one is always a full list apart");
+    }
+    for (let turn = 0; turn < 3 * length; turn++) {
+      const next = Array.from({ length: length - 1 }, (_, i) => lapPick(turn + 1 + i, length, salt));
+      assert.ok(!next.includes(lapPick(turn, length, salt)), "nothing comes back early, across the end of the list too");
     }
   }
 });
@@ -96,8 +99,8 @@ test("these three days are pinned: if they change, every published day changed w
     return [t.kind, t.title];
   });
   assert.deepEqual(seen, [
-    ["groove", "Late For Work"],
-    ["rule", "Hats only on upbeats."],
+    ["groove", "Nine Lives"],
+    ["rule", "Play the whole thing with rods or brushes."],
     ["prompt", "2-step / garage, 138 BPM in 4/4"],
   ]);
 });
@@ -108,7 +111,7 @@ test("the plain-data form carries the words, the grid and the link, and nothing 
   assert.deepEqual(Object.keys(prompt.roll), ["style", "bpm", "meter", "structure", "bars", "rule", "layer", "tonal", "groove"]);
   assert.equal(typeof prompt.roll.style, "string");
   const groove = thoughtData(dailyThought("2026-12-25"));
-  assert.deepEqual(groove.groove, { name: "Late For Work", meter: "4/4", bpm: 86 });
+  assert.deepEqual(groove.groove, { name: "Nine Lives", meter: "9/8, counted 2+2+2+3", bpm: 132 });
   const rule = thoughtData(dailyThought("2026-12-26"));
   assert.deepEqual(Object.keys(rule), ["date", "day", "kind", "label", "title", "text", "url"]);
   assert.deepEqual(JSON.parse(JSON.stringify(prompt)), prompt);

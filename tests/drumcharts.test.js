@@ -76,7 +76,7 @@ test("hits land on the same place in the bar", () => {
   assert.deepEqual(chartGrid(grooveById("bell-in-the-basement")).kk.map((v, i) => (v ? i : -1)).filter((i) => i >= 0), [0, 12]);
 });
 
-test("a cue fits Drum charts' 200 characters and says what the grid could not carry", () => {
+test("a cue fits Drum charts' 600 characters and says what the grid could not carry", () => {
   for (const g of GROOVES) {
     const cue = chartCue(g);
     assert.ok(cue.length <= CHART_LIMITS.cue, `${g.name}: ${cue.length} characters`);
@@ -114,8 +114,8 @@ test("every roll Bones can make goes into Drum charts whole: nothing cut, nothin
     assert.ok(song.sections.slice(1).every((s) => s.cue === "" && s.groove === null), label);
     assert.ok(song.notes.includes(roll.rule), label);
     assert.ok(song.notes.includes(roll.tonal), label);
-    if (roll.groove) assert.ok(song.sections[0].cue.startsWith(roll.groove.name), label);
-    else assert.equal(song.sections[0].cue, "", label);
+    if (roll.groove) assert.ok(song.sections[0].cue.endsWith(chartCue(roll.groove)), label);
+    else assert.equal(song.sections[0].cue, "Free time: leave the click off.", label);
   }
 });
 
@@ -141,7 +141,10 @@ test("the chart runs as long as the click, wherever Drum charts can say so", () 
     const notices = chartNotices(roll);
     if (!own) {
       assert.equal(song.sig, "4/4");
-      assert.equal(song.bpm, roll.bpm);
+      // The quarter note at the speed of the click: 160 eighths a minute in 11/8 is 80 quarters.
+      const under = Number(roll.meter.split("/")[1]) || 4;
+      assert.equal(song.bpm, Math.min(300, Math.max(30, Math.round((roll.bpm * 4) / under))));
+      if (roll.meter !== "free") assert.match(song.sections[0].cue, new RegExp(`^Really in ${roll.meter}, so ignore the 4/4 accent\\.`));
       assert.ok(notices[0].startsWith("Drum charts has no "), notices[0]);
       assert.match(song.notes, roll.meter === "free" ? /Free time, shown here as 4\/4/ : new RegExp(`Really in ${roll.meter}, shown here as 4/4`));
       assert.equal(song.sections[0].groove, null);
@@ -150,6 +153,7 @@ test("the chart runs as long as the click, wherever Drum charts can say so", () 
     if (pulseTempo(roll.bpm, roll.meter, sig) !== song.bpm) {
       assert.ok(notices.some((n) => n.includes("its running time comes out wrong")), `${roll.meter} ${roll.bpm}`);
       assert.match(song.notes, /True tempo is \d+; 30 is as far as this page goes/);
+      assert.match(song.sections[0].cue, /^True tempo is \d+\. /, "said in the cue too, which the Play page shows");
       continue;
     }
     const click = rollSeconds(roll);
@@ -173,7 +177,7 @@ test("the notices say what changes, and say nothing when nothing does", () => {
   ]);
   assert.deepEqual(chartNotices({ ...plain, meter: "7/4", groove: grooveById("seven-day-week") }), []);
   assert.deepEqual(chartNotices({ ...plain, meter: "11/8", groove: grooveById("elevenses") }), [
-    "Drum charts has no 11/8, so the chart comes in as 4/4 with the real meter in its note. Bar counts are right; its running time is not.",
+    "Drum charts has no 11/8, so the chart comes in as 4/4 with the real meter in its note. Bar counts are right; its running time is not. Its tempo is the quarter note, 75, which is the same speed as 150 here.",
     "The groove's grid stays in Bones; its name and note go across.",
   ]);
   assert.equal(chartNotices({ ...plain, meter: "free", groove: null }).length, 1);

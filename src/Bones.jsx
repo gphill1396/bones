@@ -4,7 +4,7 @@ import { GROOVES, groovesFor, grooveText } from "./grooves.js";
 import { songFromRoll, songFromGroove, backupText, chartNotices } from "./drumcharts.js";
 import { dailyThought, dailyFromSearch, dateKey, shiftDate, shortDate, thoughtText } from "./daily.js";
 import { DRUM_CHARTS_URL, DAILY_FROM, DAILY_THROUGH } from "./site.js";
-import { loadTakes, storeTakes, takeFrom, withTake } from "./takes.js";
+import { loadTakes, readTakes, storeTakes, takeFrom, mergeTakes } from "./takes.js";
 
 /* What can be rolled is in src/data.js, the grooves in src/grooves.js, and how a roll is picked
    in src/roll.js. The daily thought is src/daily.js and the Drum charts text is src/drumcharts.js.
@@ -90,7 +90,7 @@ function grooveMeta(g) {
   return `${g.label} · home tempo ${g.bpm}${unit}`;
 }
 
-const PASTE_STEPS = 'In Drum charts, go to Your songs, open "Bring charts in from a backup", paste, then press "Add these charts".';
+const PASTE_STEPS = 'In Drum charts, go to Your songs, open "Back up, or bring charts in", paste, then press "Add these charts".';
 
 const C = {
   paper: "#E9E3D3",
@@ -219,7 +219,11 @@ function BarMap({ structure }) {
           </div>
         ))}
       </div>
-      <div className="bones-mono" style={{ fontSize: 10, color: C.inkSoft, marginTop: 6, letterSpacing: ".08em" }}>
+      {/* Short sections are too narrow on a phone to show their names, so the form is written out as well. */}
+      <div className="bones-mono" style={{ fontSize: 11, color: C.inkSoft, marginTop: 6, lineHeight: 1.5 }}>
+        {structure.map.map(([name, bars]) => `${name} ${bars}`).join(" · ")}
+      </div>
+      <div className="bones-mono" style={{ fontSize: 10, color: C.inkSoft, marginTop: 2, letterSpacing: ".08em" }}>
         {total} BARS TOTAL
       </div>
     </div>
@@ -306,7 +310,7 @@ function Said({ said, where, live, ok }) {
         aria-label="Text to copy"
         onFocus={(e) => e.target.select()}
         className="bones-mono"
-        style={{ display: "block", width: "100%", marginTop: 6, padding: 8, fontSize: 12, background: C.paper, color: C.ink, border: "1px solid rgba(30,28,24,.25)", borderRadius: 4 }}
+        style={{ display: "block", width: "100%", marginTop: 6, padding: 8, fontSize: 16, background: C.paper, color: C.ink, border: "1px solid rgba(30,28,24,.25)", borderRadius: 4 }}
       />
     </div>
   );
@@ -453,6 +457,9 @@ function Daily({ thought, shown, today, go, onOpenPrompt, onAround, onWithRule, 
           Drum charts has no {thought.groove.meter}, so this grid stays in Bones.
         </p>
       )}
+      <p style={{ fontSize: 13, color: C.inkSoft, lineHeight: 1.45, margin: "8px 0 0" }}>
+        Taking it to the roller replaces the roll you have and clears its locks. Save a take first if you want to keep it.
+      </p>
       <Said said={said} where="daily-grid" live={live} ok="Grid copied." />
       <Said said={said} where="daily-chart" live={live} ok={`Copied as a chart. ${PASTE_STEPS}`} />
       <Said said={said} where="daily-thought" live={live} ok="Thought copied, with its link." />
@@ -463,7 +470,7 @@ function Daily({ thought, shown, today, go, onOpenPrompt, onAround, onWithRule, 
         {hasFile && (
           <>
             {" "}
-            The same words are in a plain file for anything that cannot run this page: <a href={`daily/${month}.json`}>daily/{month}.json</a>.
+            The same words are in a plain file for anything that cannot run this page: <a href={`daily/${month}.json`} target="_blank" rel="noopener">daily/{month}.json</a>.
           </>
         )}
       </p>
@@ -493,7 +500,7 @@ function GrooveBank({ current, onUse, onAround, copy, said, live }) {
         Groove bank · {GROOVES.length} grooves
       </summary>
       <p style={{ fontSize: 13.5, color: C.inkSoft, lineHeight: 1.5, margin: "10px 0 0" }}>
-        Every starting groove Bones can roll. Roll a song around one, or put it in the roll you have. Either way it locks, so later rolls keep it.
+        Every starting groove in Bones. Put one in the roll you have, or roll a song around it, which replaces your roll and clears your other locks. Either way the groove locks, so later rolls keep it.
       </p>
       {families.map((family) => (
         <div key={family.name} style={{ marginTop: 18 }}>
@@ -666,22 +673,29 @@ export default function Bones({ initial = {} }) {
   }, []);
 
   /* Bones may be open in another tab that has saved or deleted since this one read the list, so every
-     change starts from what is stored now. Once storing has been refused, this tab's own list is all there is. */
-  const takesNow = () => (storageOk ? loadTakes(browserStorage()) : takes);
+     change starts from what is stored now (mergeTakes). Changes the browser refused to store wait here
+     and go in with the next one it accepts. */
+  const waitingRef = useRef({ added: [], deleted: [] });
+  const keepTakes = (added, deleted) => {
+    const store = browserStorage();
+    const next = mergeTakes(readTakes(store), takes, { added, deleted });
+    const stored = storeTakes(store, next);
+    waitingRef.current = stored ? { added: [], deleted: [] } : { added, deleted };
+    setTakes(next);
+    setStorageOk(stored);
+  };
 
   const saveTake = () => {
     setSaving(true);
-    const next = withTake(takesNow(), takeFrom(s, note));
-    setTakes(next);
+    const { added, deleted } = waitingRef.current;
+    keepTakes([takeFrom(s, note), ...added], deleted);
     setNote("");
-    setStorageOk(storeTakes(browserStorage(), next));
     setSaving(false);
   };
 
   const deleteTake = (id) => {
-    const next = takesNow().filter((t) => t.id !== id);
-    setTakes(next);
-    setStorageOk(storeTakes(browserStorage(), next));
+    const { added, deleted } = waitingRef.current;
+    keepTakes(added.filter((t) => t.id !== id), [...deleted, id]);
   };
 
   /* --------------------------------- views -------------------------------- */
@@ -708,7 +722,8 @@ export default function Bones({ initial = {} }) {
 
   const go = useCallback((next) => {
     try {
-      window.history.pushState(null, "", addressFor(next));
+      const to = addressFor(next);
+      if (to !== window.location.pathname + window.location.search) window.history.pushState(null, "", to);
     } catch (e) {
       /* the address stays as it was; the view still changes */
     }
@@ -1041,7 +1056,7 @@ export default function Bones({ initial = {} }) {
                   border: `1px solid rgba(30,28,24,.18)`,
                   borderRadius: 4,
                   padding: 10,
-                  fontSize: 14,
+                  fontSize: 16,
                   color: C.ink,
                   fontFamily: "inherit",
                   resize: "vertical",
@@ -1069,7 +1084,7 @@ export default function Bones({ initial = {} }) {
               </button>
               {!storageOk && (
                 <div role="status" style={{ fontSize: 13, color: C.signal, marginTop: 8, lineHeight: 1.4 }}>
-                  This browser wouldn't store the take, so it will be gone when the page closes.
+                  This browser wouldn't store that change, so it won't last once the page closes.
                 </div>
               )}
             </section>

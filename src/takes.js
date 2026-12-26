@@ -5,16 +5,21 @@
 export const TAKES_KEY = "bones:takes";
 export const MAX_TAKES = 60;
 
-/** The saved list, or an empty one when there is none, it cannot be read, or it is not a list.
+/** The saved list, or null when there is none, it cannot be read, or it is not a list. An empty list
+    means every take was deleted, which is not the same as having nothing to read.
     `storage` is the browser's localStorage, or anything with the same getItem and setItem. */
-export function loadTakes(storage) {
+export function readTakes(storage) {
   try {
-    const raw = storage.getItem(TAKES_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed = JSON.parse(storage.getItem(TAKES_KEY));
+    return Array.isArray(parsed) ? parsed : null;
   } catch (e) {
-    return [];
+    return null;
   }
+}
+
+/** The saved list, or an empty one when there is nothing to read. */
+export function loadTakes(storage) {
+  return readTakes(storage) || [];
 }
 
 /** True when the list was stored. */
@@ -45,7 +50,12 @@ export function takeFrom(roll, note, now = new Date()) {
   return take;
 }
 
-/** The list with a take added at the top: newest first, held to the most recent sixty. */
-export function withTake(takes, take) {
-  return [take, ...takes].slice(0, MAX_TAKES);
+/** The list to keep after a change, newest first and held to the most recent sixty.
+    Another tab may have saved or deleted since this one looked, so it starts from what is stored now
+    and puts this page's own unstored changes on top: takes added and ids deleted. When nothing can be
+    read it starts from the list on screen, so those takes are not lost with it. */
+export function mergeTakes(stored, shown, { added = [], deleted = [] } = {}) {
+  const list = stored || shown;
+  const have = new Set(list.map((t) => t && t.id));
+  return [...added.filter((t) => !have.has(t.id)), ...list].filter((t) => !(t && deleted.includes(t.id))).slice(0, MAX_TAKES);
 }

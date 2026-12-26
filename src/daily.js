@@ -1,7 +1,8 @@
 /* The daily thought: one music idea per calendar date, picked from Bones's own lists.
    The date decides everything, so every browser and the files in daily/ agree on what a day holds.
    Three kinds take turns: a songwriting prompt (a whole roll), a groove to learn, a technique (one groove rule).
-   Rules and grooves each go through their whole list before one comes round again. */
+   Rules and grooves each go through their whole list, always in the same shuffled order, so the same
+   one is always a full list apart: 72 days for a rule and 105 for a groove, with today's lists. */
 
 import { RULES } from "./data.js";
 import { GROOVES, grooveText } from "./grooves.js";
@@ -56,20 +57,10 @@ export function shortDate(key) {
   return `${weekday.slice(0, 3)} ${MONTHS[m - 1].slice(0, 3)} ${d}`;
 }
 
-/** Which item of a list a turn lands on. Each lap of the list is shuffled on its own seed, so
-    nothing repeats inside a lap, and a lap never opens with the item the last one closed on. */
+/** Which item of a list a turn lands on. The list is shuffled once and then gone round in that order,
+    so an item comes back only after every other one has had its turn. */
 export function lapPick(turn, length, salt) {
-  const lap = Math.floor(turn / length);
-  const at = ((turn % length) + length) % length;
-  const order = shuffled(length, seeded(`${salt}:${lap}`));
-  if (length > 2) {
-    const before = shuffled(length, seeded(`${salt}:${lap - 1}`));
-    if (order[0] === before[length - 1]) {
-      order[0] = order[1];
-      order[1] = before[length - 1];
-    }
-  }
-  return order[at];
+  return shuffled(length, seeded(salt))[((turn % length) + length) % length];
 }
 
 function sentence(text) {
@@ -88,7 +79,7 @@ function promptThought(key) {
     `Next layer: ${sentence(roll.layer)}`,
     `Tonal seed: ${sentence(roll.tonal)}`,
   ];
-  if (roll.groove) parts.push(`Starting groove: ${roll.groove.name}.`);
+  if (roll.groove) parts.push(`Starting groove: ${roll.groove.name}. Where it breaks the rule, the rule wins.`);
   return {
     title: `${roll.style.name}, ${roll.bpm} BPM ${where}`,
     text: parts.join(" "),
@@ -112,8 +103,8 @@ function grooveThought(turn) {
   const groove = GROOVES[lapPick(turn, GROOVES.length, "bones:groove")];
   return {
     title: groove.name,
-    text: `Learn this one: ${groove.name}, ${groove.label} at ${groove.bpm} BPM. ${sentence(groove.note)}`,
-    body: `${groove.label} at ${groove.bpm} BPM. ${sentence(groove.note)}`,
+    text: `Learn this one: ${groove.name}. ${groove.bpm} BPM, ${groove.label}. ${sentence(groove.note)}`,
+    body: `${groove.bpm} BPM, ${groove.label}. ${sentence(groove.note)}`,
     rows: [],
     grid: grooveText(groove),
     roll: null,
@@ -126,8 +117,8 @@ function ruleThought(turn) {
   const rule = RULES[lapPick(turn, RULES.length, "bones:rule")];
   return {
     title: rule,
-    text: `Technique for today: ${sentence(rule)} Play a song or a groove you already know and hold that rule from start to finish.`,
-    body: "Play a song or a groove you already know and hold this rule from start to finish.",
+    text: `Technique for today. Pick a song or a groove you already know and play it by this rule: ${sentence(rule)}`,
+    body: "Pick a song or a groove you already know and play it by this rule.",
     rows: [],
     grid: "",
     roll: null,
