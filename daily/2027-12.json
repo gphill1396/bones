@@ -29,11 +29,11 @@
    "day": "Thursday, December 2, 2027",
    "kind": "groove",
    "label": "Groove to learn",
-   "title": "Bossa On Lovetta",
-   "text": "Learn this one: Bossa On Lovetta, 4/4 at 120 BPM. Snare row is a cross-stick. Play it quiet enough to talk over.",
+   "title": "Bossa Down The Hall",
+   "text": "Learn this one: Bossa Down The Hall, 4/4 at 120 BPM. Snare row is a cross-stick. Play it quiet enough to talk over.",
    "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | o - - o - - o - - - o - - o - - |\nKK | o - - - - - o - o - - - - - o - |",
    "groove": {
-    "name": "Bossa On Lovetta",
+    "name": "Bossa Down The Hall",
     "meter": "4/4",
     "bpm": 120
    },
@@ -54,7 +54,7 @@
    "kind": "prompt",
    "label": "Songwriting prompt",
    "title": "2-step / garage, 140 BPM in 4/4",
-   "text": "Write one today: 2-step / garage at 140 BPM in 4/4. Feel: skipping snare, kick off the grid. Structure: Short and mean, 44 bars. Groove rule: One fill. That's it. Choose where. Next layer: A drone. Pick a note and hold it for the whole song. Tonal seed: F♯ phrygian. Starting groove: Bossa On Lovetta.",
+   "text": "Write one today: 2-step / garage at 140 BPM in 4/4. Feel: skipping snare, kick off the grid. Structure: Short and mean, 44 bars. Groove rule: One fill. That's it. Choose where. Next layer: A drone. Pick a note and hold it for the whole song. Tonal seed: F♯ phrygian. Starting groove: Bossa Down The Hall.",
    "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | o - - o - - o - - - o - - o - - |\nKK | o - - - - - o - o - - - - - o - |",
    "roll": {
     "style": "2-step / garage",
@@ -65,7 +65,7 @@
     "rule": "One fill. That's it. Choose where.",
     "layer": "A drone. Pick a note and hold it for the whole song.",
     "tonal": "F♯ phrygian",
-    "groove": "Bossa On Lovetta"
+    "groove": "Bossa Down The Hall"
    },
    "url": "https://grantphillips.studio/bones/?daily=2027-12-04"
   },
@@ -458,7 +458,7 @@
    "kind": "prompt",
    "label": "Songwriting prompt",
    "title": "2-step / garage, 140 BPM in 4/4",
-   "text": "Write one today: 2-step / garage at 140 BPM in 4/4. Feel: skipping snare, kick off the grid. Structure: AABA, 64 bars. Groove rule: Snare lands anywhere except beat 3. Next layer: Guitar harmonics and volume swells. Tonal seed: F♯ mixolydian. Starting groove: Bossa On Lovetta.",
+   "text": "Write one today: 2-step / garage at 140 BPM in 4/4. Feel: skipping snare, kick off the grid. Structure: AABA, 64 bars. Groove rule: Snare lands anywhere except beat 3. Next layer: Guitar harmonics and volume swells. Tonal seed: F♯ mixolydian. Starting groove: Bossa Down The Hall.",
    "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | o - - o - - o - - - o - - o - - |\nKK | o - - - - - o - o - - - - - o - |",
    "roll": {
     "style": "2-step / garage",
@@ -469,7 +469,7 @@
     "rule": "Snare lands anywhere except beat 3.",
     "layer": "Guitar harmonics and volume swells",
     "tonal": "F♯ mixolydian",
-    "groove": "Bossa On Lovetta"
+    "groove": "Bossa Down The Hall"
    },
    "url": "https://grantphillips.studio/bones/?daily=2027-12-31"
   }

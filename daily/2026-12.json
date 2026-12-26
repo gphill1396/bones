@@ -143,11 +143,11 @@
    "day": "Thursday, December 10, 2026",
    "kind": "groove",
    "label": "Groove to learn",
-   "title": "Bossa On Lovetta",
-   "text": "Learn this one: Bossa On Lovetta, 4/4 at 120 BPM. Snare row is a cross-stick. Play it quiet enough to talk over.",
+   "title": "Bossa Down The Hall",
+   "text": "Learn this one: Bossa Down The Hall, 4/4 at 120 BPM. Snare row is a cross-stick. Play it quiet enough to talk over.",
    "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | o - - o - - o - - - o - - o - - |\nKK | o - - - - - o - o - - - - - o - |",
    "groove": {
-    "name": "Bossa On Lovetta",
+    "name": "Bossa Down The Hall",
     "meter": "4/4",
     "bpm": 120
    },

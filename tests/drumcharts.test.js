@@ -57,7 +57,7 @@ test("a groove's grid fills exactly the steps Drum charts has for its signature,
     assert.equal(ones(grid.sn), hits(g.sn), `${g.name}: a snare note was lost`);
     assert.equal(ones(grid.kk), hits(g.kk), `${g.name}: a kick was lost`);
   }
-  assert.deepEqual(without.sort(), ["11/8", "15/16", "7/4", "9/8"], "only the meters Drum charts lacks go without a grid");
+  assert.deepEqual(without.sort(), ["11/8", "15/16"], "only the meters Drum charts lacks go without a grid");
 });
 
 test("hits land on the same place in the bar", () => {
@@ -171,11 +171,28 @@ test("the notices say what changes, and say nothing when nothing does", () => {
   assert.deepEqual(chartNotices({ ...plain, meter: "6/8", groove: grooveById("waltz-with-a-limp") }), [
     "Bones's click counts 6/8 in eighth notes and Drum charts counts the pulse, so 150 here is 50 there. Same speed.",
   ]);
-  assert.deepEqual(chartNotices({ ...plain, meter: "7/4", groove: grooveById("seven-day-week") }), [
-    "Drum charts has no 7/4, so the chart comes in as 4/4 with the real meter in its note. Bar counts are right; its running time is not.",
+  assert.deepEqual(chartNotices({ ...plain, meter: "7/4", groove: grooveById("seven-day-week") }), []);
+  assert.deepEqual(chartNotices({ ...plain, meter: "11/8", groove: grooveById("elevenses") }), [
+    "Drum charts has no 11/8, so the chart comes in as 4/4 with the real meter in its note. Bar counts are right; its running time is not.",
     "The groove's grid stays in Bones; its name and note go across.",
   ]);
   assert.equal(chartNotices({ ...plain, meter: "free", groove: null }).length, 1);
+});
+
+test("7/4 and 9/8 go across in their own meter, with the grid and at the right speed", () => {
+  const base = rollAll({}, NO_LOCKS, seeded("sevens"));
+  const seven = songFromRoll({ ...base, style: STYLES[2], meter: "7/4", bpm: 120, groove: grooveById("seven-day-week") });
+  assert.equal(seven.sig, "7/4");
+  assert.equal(seven.bpm, 120);
+  // The bank writes this one in eighth notes; the chart's grid is in sixteenths.
+  assert.deepEqual(seven.sections[0].groove.sn.map((v, i) => (v ? i : -1)).filter((i) => i >= 0), [4, 12, 20, 24]);
+  assert.ok(!/shown here as/.test(seven.notes));
+  const nine = songFromGroove(grooveById("nine-lives"));
+  assert.equal(nine.sig, "9/8");
+  assert.equal(nine.bpm, 88);
+  // Eight bars of nine eighth notes at 132 quarter notes a minute.
+  assert.ok(Math.abs(seconds(taken(nine)) - (8 * 4.5 * 60) / 132) < 0.01);
+  assert.match(nine.sections[0].cue, /clicks 9\/8 in threes/);
 });
 
 test("a triplet groove's song is in 12/8 with its grid on the first section", () => {
@@ -195,7 +212,8 @@ test("a groove on its own is one eight-bar section at its home tempo, where Drum
     }
     assert.deepEqual(taken(song), song, g.name);
     assert.equal(song.title, g.name);
-    assert.equal(song.bpm, g.bpm);
+    // 9/8 is the one meter the two count differently: 132 quarter notes a minute is 88 dotted quarters.
+    assert.equal(song.bpm, g.meter === "9/8" ? Math.round((g.bpm * 2) / 3) : g.bpm);
     assert.equal(song.sections.length, 1);
     assert.equal(song.sections[0].bars, 8);
   }

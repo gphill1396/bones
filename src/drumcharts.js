@@ -7,15 +7,20 @@
 import { totalBars } from "./roll.js";
 
 /* The time signatures Drum charts can hold, with its beats to a bar and steps in its grid.
-   Copied from the SIGS table in the Drum charts page. If Drum charts gains a signature, add it
-   here and grooves in that meter start carrying their grid across. */
+   Worked out from the METERS table in the Drum charts page as it stood on Dec 25, 2026, when it had
+   gained 7/4, 9/8, 6/4 and 5/8. If it gains another, add it here and grooves in that meter start
+   carrying their grid across. */
 export const CHART_SIGS = {
   "4/4": { beats: 4, steps: 16 },
   "3/4": { beats: 3, steps: 12 },
   "2/4": { beats: 2, steps: 8 },
   "5/4": { beats: 5, steps: 20 },
+  "6/4": { beats: 6, steps: 24 },
+  "7/4": { beats: 7, steps: 28 },
   "6/8": { beats: 2, steps: 12 },
+  "9/8": { beats: 3, steps: 18 },
   "12/8": { beats: 4, steps: 24 },
+  "5/8": { beats: 2.5, steps: 10 },
   "7/8": { beats: 3.5, steps: 14 },
 };
 
@@ -59,6 +64,7 @@ export function chartCue(groove) {
   else if (ghosts) cue += " Ghost notes show as plain hits here.";
   else if (open) cue += " The open hat shows as a plain hit here.";
   if (groove.top === "RD" && !/ride/i.test(groove.note)) cue += " The top row is the ride.";
+  if (groove.meter === "9/8") cue += " Drum charts clicks 9/8 in threes, so follow the grid.";
   return cue;
 }
 
@@ -168,14 +174,15 @@ export function songFromRoll(roll) {
 }
 
 /** One groove as a Drum charts song of a single eight-bar section, or null when Drum charts has no grid for it.
-    A groove's home tempo is already in the pulse Drum charts counts, so it goes across as it is. */
+    A groove's home tempo is already in the pulse Drum charts counts, so it goes across as it is. The one
+    exception is 9/8: the bank counts quarter notes there and Drum charts counts dotted quarters. */
 export function songFromGroove(groove) {
   const grid = chartGrid(groove);
   if (!grid) return null;
   return {
     title: groove.name.slice(0, CHART_LIMITS.title),
     artist: "Groove from Bones",
-    bpm: clampTempo(groove.bpm),
+    bpm: clampTempo(grid.sig === "9/8" ? (groove.bpm * 2) / 3 : groove.bpm),
     sig: grid.sig,
     notes: `From the Bones groove bank. Written as ${groove.label}.`.slice(0, CHART_LIMITS.notes),
     sections: [

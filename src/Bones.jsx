@@ -665,9 +665,13 @@ export default function Bones({ initial = {} }) {
     setLoaded(true);
   }, []);
 
+  /* Bones may be open in another tab that has saved or deleted since this one read the list, so every
+     change starts from what is stored now. Once storing has been refused, this tab's own list is all there is. */
+  const takesNow = () => (storageOk ? loadTakes(browserStorage()) : takes);
+
   const saveTake = () => {
     setSaving(true);
-    const next = withTake(takes, takeFrom(s, note));
+    const next = withTake(takesNow(), takeFrom(s, note));
     setTakes(next);
     setNote("");
     setStorageOk(storeTakes(browserStorage(), next));
@@ -675,7 +679,7 @@ export default function Bones({ initial = {} }) {
   };
 
   const deleteTake = (id) => {
-    const next = takes.filter((t) => t.id !== id);
+    const next = takesNow().filter((t) => t.id !== id);
     setTakes(next);
     setStorageOk(storeTakes(browserStorage(), next));
   };

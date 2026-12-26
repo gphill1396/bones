@@ -54,7 +54,7 @@
    "kind": "prompt",
    "label": "Songwriting prompt",
    "title": "Emo revival / pop punk, 150 BPM in 4/4",
-   "text": "Write one today: Emo revival / pop punk at 150 BPM in 4/4. Feel: eighth hats, big pushes, no mercy. Structure: Through-composed, 64 bars. Groove rule: Play the whole thing with rods or brushes. Next layer: Sampled texture chopped to the drum grid. Tonal seed: E open tuning, no key. Starting groove: Bossa On Lovetta.",
+   "text": "Write one today: Emo revival / pop punk at 150 BPM in 4/4. Feel: eighth hats, big pushes, no mercy. Structure: Through-composed, 64 bars. Groove rule: Play the whole thing with rods or brushes. Next layer: Sampled texture chopped to the drum grid. Tonal seed: E open tuning, no key. Starting groove: Bossa Down The Hall.",
    "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | o - - o - - o - - - o - - o - - |\nKK | o - - - - - o - o - - - - - o - |",
    "roll": {
     "style": "Emo revival / pop punk",
@@ -65,7 +65,7 @@
     "rule": "Play the whole thing with rods or brushes.",
     "layer": "Sampled texture chopped to the drum grid",
     "tonal": "E open tuning, no key",
-    "groove": "Bossa On Lovetta"
+    "groove": "Bossa Down The Hall"
    },
    "url": "https://grantphillips.studio/bones/?daily=2027-11-04"
   },
