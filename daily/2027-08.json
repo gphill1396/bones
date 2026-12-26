@@ -1,0 +1,472 @@
+{
+ "app": "Bones",
+ "about": "One music thought a day, picked by date from Bones's own lists. The app shows the same thought at each entry's url.",
+ "month": "2027-08",
+ "days": {
+  "2027-08-01": {
+   "date": "2027-08-01",
+   "day": "Sunday, August 1, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Front Porch",
+   "text": "Learn this one: Front Porch. 92 BPM, 4/4. Two ghosts sit either side of beat 3. Keep them quieter than the hats.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - - - - o - - g - g - - o - - - |\nKK | o - - o - - - - - - o - - o - - |",
+   "groove": {
+    "name": "Front Porch",
+    "meter": "4/4",
+    "bpm": 92
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-01"
+  },
+  "2027-08-02": {
+   "date": "2027-08-02",
+   "day": "Monday, August 2, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "The pattern is 3 bars long inside a 4-bar feel.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: The pattern is 3 bars long inside a 4-bar feel.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-02"
+  },
+  "2027-08-03": {
+   "date": "2027-08-03",
+   "day": "Tuesday, August 3, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Sludge / doom, 57 BPM in 4/4",
+   "text": "Write one today: Sludge / doom at 57 BPM in 4/4. Feel: half-time weight, cymbals ringing forever. Structure: Long intro, 84 bars. Groove rule: Half-time the loudest section instead of doubling it. Next layer: Upright or sub bass, sparse, half notes. Tonal seed: C harmonic minor. Starting groove: Late For Work. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - - - - o - - - - - - - o - - - |\nKK | o - - o - - - o - - o - - - - - |",
+   "roll": {
+    "style": "Sludge / doom",
+    "bpm": 57,
+    "meter": "4/4",
+    "structure": "Long intro",
+    "bars": 84,
+    "rule": "Half-time the loudest section instead of doubling it.",
+    "layer": "Upright or sub bass, sparse, half notes",
+    "tonal": "C harmonic minor",
+    "groove": "Late For Work"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-03"
+  },
+  "2027-08-04": {
+   "date": "2027-08-04",
+   "day": "Wednesday, August 4, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Second Line Sandwich",
+   "text": "Learn this one: Second Line Sandwich. 96 BPM, 4/4. All snare, with the hat foot on 2 and 4. Let the accents swing a little.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | - - - - x - - - - - - - x - - - |\nSN | o - g o - g o - g - o - o - g - |\nKK | o - - - - - - o - - o - - - o - |",
+   "groove": {
+    "name": "Second Line Sandwich",
+    "meter": "4/4",
+    "bpm": 96
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-04"
+  },
+  "2027-08-05": {
+   "date": "2027-08-05",
+   "day": "Thursday, August 5, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Play it once with no cymbals, then add only what you missed.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Play it once with no cymbals, then add only what you missed.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-05"
+  },
+  "2027-08-06": {
+   "date": "2027-08-06",
+   "day": "Friday, August 6, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Emo revival / pop punk, 157 BPM in 4/4",
+   "text": "Write one today: Emo revival / pop punk at 157 BPM in 4/4. Feel: eighth hats, big pushes, no mercy. Structure: AABA, 64 bars. Groove rule: Double-time one section, but keep the kick where it was. Next layer: Hummed vocal melody before any harmony exists. Tonal seed: D major. Starting groove: Polite Punk. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - - o - - - o - - - o - - - o - |\nKK | o - - - o - - - o - - - o - - - |",
+   "roll": {
+    "style": "Emo revival / pop punk",
+    "bpm": 157,
+    "meter": "4/4",
+    "structure": "AABA",
+    "bars": 64,
+    "rule": "Double-time one section, but keep the kick where it was.",
+    "layer": "Hummed vocal melody before any harmony exists",
+    "tonal": "D major",
+    "groove": "Polite Punk"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-06"
+  },
+  "2027-08-07": {
+   "date": "2027-08-07",
+   "day": "Saturday, August 7, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Twinkle Dad",
+   "text": "Learn this one: Twinkle Dad. 150 BPM, 4/4. Snare on 2, the and of 3, and 4, so the back half pushes. Open hat on the and of 4.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - O - |\nSN | - - - - o - - - - - o - o - - - |\nKK | o - o - - - o - o - - - - - - - |",
+   "groove": {
+    "name": "Twinkle Dad",
+    "meter": "4/4",
+    "bpm": 150
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-07"
+  },
+  "2027-08-08": {
+   "date": "2027-08-08",
+   "day": "Sunday, August 8, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "One fill. That's it. Choose where.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: One fill. That's it. Choose where.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-08"
+  },
+  "2027-08-09": {
+   "date": "2027-08-09",
+   "day": "Monday, August 9, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Math rock, 173 BPM in 7/8",
+   "text": "Write one today: Math rock at 173 BPM in 7/8. Feel: angular, hits over grooves, unison stabs. Structure: Short and mean, 44 bars. Groove rule: Rim click on the quiet sections, full backbeat on the loud. Next layer: Bass and vocal at the same time, live, one take. Tonal seed: F major. Starting groove: Seven Dwarfs. Where it breaks the rule, the rule wins.",
+   "grid": "     1 & 2 & 3 & 4 & 5 & 6 & 7 &\nHH | x - x - x - x - x - x - x - |\nSN | - - - - o - - - - - - - o - |\nKK | o - - o - - - - o - o - - - |",
+   "roll": {
+    "style": "Math rock",
+    "bpm": 173,
+    "meter": "7/8",
+    "structure": "Short and mean",
+    "bars": 44,
+    "rule": "Rim click on the quiet sections, full backbeat on the loud.",
+    "layer": "Bass and vocal at the same time, live, one take",
+    "tonal": "F major",
+    "groove": "Seven Dwarfs"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-09"
+  },
+  "2027-08-10": {
+   "date": "2027-08-10",
+   "day": "Tuesday, August 10, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Driveway Samba",
+   "text": "Learn this one: Driveway Samba. 104 BPM, 2/4, samba-inspired. The kick is the heartbeat: 1, the a of 1, 2, the a of 2. Snare row is a cross-stick. Keep it light.",
+   "grid": "     1 e & a 2 e & a\nHH | x - x x x - x x |\nSN | - - o - - o - o |\nKK | o - - o o - - o |",
+   "groove": {
+    "name": "Driveway Samba",
+    "meter": "2/4, samba-inspired",
+    "bpm": 104
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-10"
+  },
+  "2027-08-11": {
+   "date": "2027-08-11",
+   "day": "Wednesday, August 11, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "One-handed hats. Other hand stays on toms.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: One-handed hats. Other hand stays on toms.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-11"
+  },
+  "2027-08-12": {
+   "date": "2027-08-12",
+   "day": "Thursday, August 12, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Funk 16ths, 103 BPM in 4/4",
+   "text": "Write one today: Funk 16ths at 103 BPM in 4/4. Feel: one is king, everything else is decoration. Structure: Palindrome, 64 bars. Groove rule: Stay on the hi-hat. Never open it. Next layer: Rhodes pad, root and fifth, no thirds. Tonal seed: A♭ mixolydian. Starting groove: Lagos Bus. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x x x - x x x - x x x - x x |\nSN | - - - - g - o - - g - - o - g - |\nKK | o - - o - - - o - - o - - - - - |",
+   "roll": {
+    "style": "Funk 16ths",
+    "bpm": 103,
+    "meter": "4/4",
+    "structure": "Palindrome",
+    "bars": 64,
+    "rule": "Stay on the hi-hat. Never open it.",
+    "layer": "Rhodes pad, root and fifth, no thirds",
+    "tonal": "A♭ mixolydian",
+    "groove": "Lagos Bus"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-12"
+  },
+  "2027-08-13": {
+   "date": "2027-08-13",
+   "day": "Friday, August 13, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Heavy On The One",
+   "text": "Learn this one: Heavy On The One. 100 BPM, 4/4. Hit beat 1 harder than anything else in the bar. The open hat on the a of 2 answers it.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x O x - x - x - x - |\nSN | - - - - o - - - - - - - o - - g |\nKK | o - - - - - - o - - o o - - - - |",
+   "groove": {
+    "name": "Heavy On The One",
+    "meter": "4/4",
+    "bpm": 100
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-13"
+  },
+  "2027-08-14": {
+   "date": "2027-08-14",
+   "day": "Saturday, August 14, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Left foot ostinato on the hat, all the way through.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Left foot ostinato on the hat, all the way through.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-14"
+  },
+  "2027-08-15": {
+   "date": "2027-08-15",
+   "day": "Sunday, August 15, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Neo-soul pocket, 98 BPM in 6/8",
+   "text": "Write one today: Neo-soul pocket at 98 BPM in 6/8. Feel: ghost notes everywhere, thin sticks. Structure: Loop and evolve, 56 bars. Groove rule: Nothing on beat 1 after the intro. Next layer: A drone. Pick a note and hold it for the whole song. Tonal seed: B harmonic minor. Starting groove: Waltz With A Limp. Where it breaks the rule, the rule wins.",
+   "grid": "     1 & 2 & 3 & 4 & 5 & 6 &\nHH | x - x - x - x - x - x - |\nSN | - - - - - - o - - - - - |\nKK | o - - - o - - - - - o - |",
+   "roll": {
+    "style": "Neo-soul pocket",
+    "bpm": 98,
+    "meter": "6/8",
+    "structure": "Loop and evolve",
+    "bars": 56,
+    "rule": "Nothing on beat 1 after the intro.",
+    "layer": "A drone. Pick a note and hold it for the whole song.",
+    "tonal": "B harmonic minor",
+    "groove": "Waltz With A Limp"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-15"
+  },
+  "2027-08-16": {
+   "date": "2027-08-16",
+   "day": "Monday, August 16, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Seven Day Week",
+   "text": "Learn this one: Seven Day Week. 120 BPM, 7/4, counted 4+3. Eighth-note grid. Backbeat on 2 and 4, then 6 and 7 close the bar back to back.",
+   "grid": "     1 & 2 & 3 & 4 & 5 & 6 & 7 &\nHH | x x x x x x x x x x x x x x |\nSN | - - o - - - o - - - o - o - |\nKK | o - - o - o - - o - - o - - |",
+   "groove": {
+    "name": "Seven Day Week",
+    "meter": "7/4, counted 4+3",
+    "bpm": 120
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-16"
+  },
+  "2027-08-17": {
+   "date": "2027-08-17",
+   "day": "Tuesday, August 17, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Stay on the hi-hat. Never open it.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Stay on the hi-hat. Never open it.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-17"
+  },
+  "2027-08-18": {
+   "date": "2027-08-18",
+   "day": "Wednesday, August 18, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Neo-soul pocket, 93 BPM in 4/4",
+   "text": "Write one today: Neo-soul pocket at 93 BPM in 4/4. Feel: ghost notes everywhere, thin sticks. Structure: Short and mean, 44 bars. Groove rule: One-handed hats. Other hand stays on toms. Next layer: Two guitars, both playing single notes, panned hard. Tonal seed: B♭ mixolydian. Starting groove: Havana Parking Lot. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - - - x - - - x - - - x - - - |\nSN | - - o - - g - o - - o - - g - o |\nKK | - - - o - - o - - - - o - - o - |",
+   "roll": {
+    "style": "Neo-soul pocket",
+    "bpm": 93,
+    "meter": "4/4",
+    "structure": "Short and mean",
+    "bars": 44,
+    "rule": "One-handed hats. Other hand stays on toms.",
+    "layer": "Two guitars, both playing single notes, panned hard",
+    "tonal": "B♭ mixolydian",
+    "groove": "Havana Parking Lot"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-18"
+  },
+  "2027-08-19": {
+   "date": "2027-08-19",
+   "day": "Thursday, August 19, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Fives On Top",
+   "text": "Learn this one: Fives On Top. 100 BPM, 4/4. The hat plays a two-note figure that restarts every five sixteenths, so it moves against the backbeat.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - - x - x - - x - x - - x - x |\nSN | - - - - o - - - - - - - o - - - |\nKK | o - - - - - o - - - o - - - - - |",
+   "groove": {
+    "name": "Fives On Top",
+    "meter": "4/4",
+    "bpm": 100
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-19"
+  },
+  "2027-08-20": {
+   "date": "2027-08-20",
+   "day": "Friday, August 20, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Rim click on the quiet sections, full backbeat on the loud.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Rim click on the quiet sections, full backbeat on the loud.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-20"
+  },
+  "2027-08-21": {
+   "date": "2027-08-21",
+   "day": "Saturday, August 21, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Post-punk, 153 BPM in 4/4",
+   "text": "Write one today: Post-punk at 153 BPM in 4/4. Feel: driving eighths, tom-heavy, dry. Structure: Short and mean, 44 bars. Groove rule: Build density every 8 bars, then drop out at the peak. Next layer: Guitar harmonics and volume swells. Tonal seed: E phrygian. Starting groove: Feathers. Where it breaks the rule, the rule wins.",
+   "grid": "     1 t t 2 t t 3 t t 4 t t\nRD | x - - x - x x - - x - x |\nSN | - - o - - - - - o - - - |\nKK | o - - o - - o - - o - - |",
+   "roll": {
+    "style": "Post-punk",
+    "bpm": 153,
+    "meter": "4/4",
+    "structure": "Short and mean",
+    "bars": 44,
+    "rule": "Build density every 8 bars, then drop out at the peak.",
+    "layer": "Guitar harmonics and volume swells",
+    "tonal": "E phrygian",
+    "groove": "Feathers"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-21"
+  },
+  "2027-08-22": {
+   "date": "2027-08-22",
+   "day": "Sunday, August 22, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Feathers",
+   "text": "Learn this one: Feathers. 132 BPM, 4/4 swing, in triplets. Ride pattern on top. The kick is feathered: felt, not heard. Hat foot on 2 and 4.",
+   "grid": "     1 t t 2 t t 3 t t 4 t t\nRD | x - - x - x x - - x - x |\nSN | - - o - - - - - o - - - |\nKK | o - - o - - o - - o - - |",
+   "groove": {
+    "name": "Feathers",
+    "meter": "4/4 swing, in triplets",
+    "bpm": 132
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-22"
+  },
+  "2027-08-23": {
+   "date": "2027-08-23",
+   "day": "Monday, August 23, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Each new section changes exactly one element.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Each new section changes exactly one element.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-23"
+  },
+  "2027-08-24": {
+   "date": "2027-08-24",
+   "day": "Tuesday, August 24, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Sludge / doom, 72 BPM in 12/8",
+   "text": "Write one today: Sludge / doom at 72 BPM in 12/8. Feel: half-time weight, cymbals ringing forever. Structure: Loop and evolve, 56 bars. Groove rule: Play the whole thing with rods or brushes. Next layer: Sampled texture chopped to the drum grid. Tonal seed: D harmonic minor. Starting groove: Bell In The Basement. Where it breaks the rule, the rule wins.",
+   "grid": "     1 . . 2 . . 3 . . 4 . .\nHH | x - x - x x - x - x - x |\nSN | - - - o - - - - - o - - |\nKK | o - - - - - o - - - - - |",
+   "roll": {
+    "style": "Sludge / doom",
+    "bpm": 72,
+    "meter": "12/8",
+    "structure": "Loop and evolve",
+    "bars": 56,
+    "rule": "Play the whole thing with rods or brushes.",
+    "layer": "Sampled texture chopped to the drum grid",
+    "tonal": "D harmonic minor",
+    "groove": "Bell In The Basement"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-24"
+  },
+  "2027-08-25": {
+   "date": "2027-08-25",
+   "day": "Wednesday, August 25, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Left Foot Homework",
+   "text": "Learn this one: Left Foot Homework. 100 BPM, 4/4. Ride on top. Hat foot on all four quarter notes, which is the homework.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nRD | x - x - x - x - x - x - x - x - |\nSN | - - g - o - - g - - g - o - - - |\nKK | o - - o - - - - o o - - - - - - |",
+   "groove": {
+    "name": "Left Foot Homework",
+    "meter": "4/4",
+    "bpm": 100
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-25"
+  },
+  "2027-08-26": {
+   "date": "2027-08-26",
+   "day": "Thursday, August 26, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Hats only on upbeats.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Hats only on upbeats.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-26"
+  },
+  "2027-08-27": {
+   "date": "2027-08-27",
+   "day": "Friday, August 27, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Post-punk, 144 BPM in 4/4",
+   "text": "Write one today: Post-punk at 144 BPM in 4/4. Feel: driving eighths, tom-heavy, dry. Structure: Standard pop, 92 bars. Groove rule: Build density every 8 bars, then drop out at the peak. Next layer: Vocals with no words yet, just vowels and phrasing. Tonal seed: G phrygian. Starting groove: Polite Punk. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - - o - - - o - - - o - - - o - |\nKK | o - - - o - - - o - - - o - - - |",
+   "roll": {
+    "style": "Post-punk",
+    "bpm": 144,
+    "meter": "4/4",
+    "structure": "Standard pop",
+    "bars": 92,
+    "rule": "Build density every 8 bars, then drop out at the peak.",
+    "layer": "Vocals with no words yet, just vowels and phrasing",
+    "tonal": "G phrygian",
+    "groove": "Polite Punk"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-27"
+  },
+  "2027-08-28": {
+   "date": "2027-08-28",
+   "day": "Saturday, August 28, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Basement Half-Time",
+   "text": "Learn this one: Basement Half-Time. 160 BPM, 4/4, half-time feel. Crash-ride the top row. One huge snare on 3.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - - - - - - - - o - - - - - - - |\nKK | o - - - o - o - - - - - o - o - |",
+   "groove": {
+    "name": "Basement Half-Time",
+    "meter": "4/4, half-time feel",
+    "bpm": 160
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-28"
+  },
+  "2027-08-29": {
+   "date": "2027-08-29",
+   "day": "Sunday, August 29, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Toms carry the backbeat. No snare until the last section.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Toms carry the backbeat. No snare until the last section.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-29"
+  },
+  "2027-08-30": {
+   "date": "2027-08-30",
+   "day": "Monday, August 30, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Funk 16ths, 98 BPM in 4/4",
+   "text": "Write one today: Funk 16ths at 98 BPM in 4/4. Feel: one is king, everything else is decoration. Structure: Standard pop, 92 bars. Groove rule: Rim click on the quiet sections, full backbeat on the loud. Next layer: Bass and vocal at the same time, live, one take. Tonal seed: G lydian. Starting groove: Three Against The Wall. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - - x - - x - - x - - x - - x |\nSN | - - - - o - - - - - - - o - - - |\nKK | o - - - - - o - o - - - - - o - |",
+   "roll": {
+    "style": "Funk 16ths",
+    "bpm": 98,
+    "meter": "4/4",
+    "structure": "Standard pop",
+    "bars": 92,
+    "rule": "Rim click on the quiet sections, full backbeat on the loud.",
+    "layer": "Bass and vocal at the same time, live, one take",
+    "tonal": "G lydian",
+    "groove": "Three Against The Wall"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-30"
+  },
+  "2027-08-31": {
+   "date": "2027-08-31",
+   "day": "Tuesday, August 31, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Lagos Bus",
+   "text": "Learn this one: Lagos Bus. 112 BPM, 4/4. The hat pattern is the groove. The first full snare lands on the and of 2, with only a ghost on 2.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x x x - x x x - x x x - x x |\nSN | - - - - g - o - - g - - o - g - |\nKK | o - - o - - - o - - o - - - - - |",
+   "groove": {
+    "name": "Lagos Bus",
+    "meter": "4/4",
+    "bpm": 112
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-08-31"
+  }
+ }
+}

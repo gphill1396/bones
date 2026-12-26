@@ -1,0 +1,432 @@
+{
+ "app": "Bones",
+ "about": "One music thought a day, picked by date from Bones's own lists. The app shows the same thought at each entry's url.",
+ "month": "2027-02",
+ "days": {
+  "2027-02-01": {
+   "date": "2027-02-01",
+   "day": "Monday, February 1, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Breakbeat, 167 BPM in 4/4",
+   "text": "Write one today: Breakbeat at 167 BPM in 4/4. Feel: chopped, played like a sampler. Structure: Long intro, 84 bars. Groove rule: Play the whole thing with rods or brushes. Next layer: Guitar harmonics and volume swells. Tonal seed: B♭ dorian. Starting groove: Feathers. Where it breaks the rule, the rule wins.",
+   "grid": "     1 t t 2 t t 3 t t 4 t t\nRD | x - - x - x x - - x - x |\nSN | - - o - - - - - o - - - |\nKK | o - - o - - o - - o - - |",
+   "roll": {
+    "style": "Breakbeat",
+    "bpm": 167,
+    "meter": "4/4",
+    "structure": "Long intro",
+    "bars": 84,
+    "rule": "Play the whole thing with rods or brushes.",
+    "layer": "Guitar harmonics and volume swells",
+    "tonal": "B♭ dorian",
+    "groove": "Feathers"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-01"
+  },
+  "2027-02-02": {
+   "date": "2027-02-02",
+   "day": "Tuesday, February 2, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Lagos Bus",
+   "text": "Learn this one: Lagos Bus. 112 BPM, 4/4. The hat pattern is the groove. The first full snare lands on the and of 2, with only a ghost on 2.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x x x - x x x - x x x - x x |\nSN | - - - - g - o - - g - - o - g - |\nKK | o - - o - - - o - - o - - - - - |",
+   "groove": {
+    "name": "Lagos Bus",
+    "meter": "4/4",
+    "bpm": 112
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-02"
+  },
+  "2027-02-03": {
+   "date": "2027-02-03",
+   "day": "Wednesday, February 3, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Loudest you play is mezzo forte. The whole song.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Loudest you play is mezzo forte. The whole song.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-03"
+  },
+  "2027-02-04": {
+   "date": "2027-02-04",
+   "day": "Thursday, February 4, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Slowcore, 55 BPM in 4/4",
+   "text": "Write one today: Slowcore at 55 BPM in 4/4. Feel: space between hits is the part. Structure: Palindrome, 64 bars. Groove rule: Loudest you play is mezzo forte. The whole song. Next layer: Sampled texture chopped to the drum grid. Tonal seed: D dorian. Starting groove: Dusty 45. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - g - - o - g - - g - - o - - g |\nKK | o - - o - - - - - - o o - - - - |",
+   "roll": {
+    "style": "Slowcore",
+    "bpm": 55,
+    "meter": "4/4",
+    "structure": "Palindrome",
+    "bars": 64,
+    "rule": "Loudest you play is mezzo forte. The whole song.",
+    "layer": "Sampled texture chopped to the drum grid",
+    "tonal": "D dorian",
+    "groove": "Dusty 45"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-04"
+  },
+  "2027-02-05": {
+   "date": "2027-02-05",
+   "day": "Friday, February 5, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Hand Me Downs",
+   "text": "Learn this one: Hand Me Downs. 98 BPM, 4/4, linear. No two limbs ever land together. Say it out loud before you play it.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | - x x - - x - x x - x x - x - x |\nSN | - - - - o - - - - - - - o - - - |\nKK | o - - o - - o - - o - - - - o - |",
+   "groove": {
+    "name": "Hand Me Downs",
+    "meter": "4/4, linear",
+    "bpm": 98
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-05"
+  },
+  "2027-02-06": {
+   "date": "2027-02-06",
+   "day": "Saturday, February 6, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Ride bell is the loudest thing in the kit.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Ride bell is the loudest thing in the kit.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-06"
+  },
+  "2027-02-07": {
+   "date": "2027-02-07",
+   "day": "Sunday, February 7, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "2-step / garage, 133 BPM in 4/4",
+   "text": "Write one today: 2-step / garage at 133 BPM in 4/4. Feel: skipping snare, kick off the grid. Structure: Through-composed, 64 bars. Groove rule: No crash cymbals anywhere in the song. Next layer: Hummed vocal melody before any harmony exists. Tonal seed: D♭ dorian. Starting groove: Left Foot Homework. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nRD | x - x - x - x - x - x - x - x - |\nSN | - - g - o - - g - - g - o - - - |\nKK | o - - o - - - - o o - - - - - - |",
+   "roll": {
+    "style": "2-step / garage",
+    "bpm": 133,
+    "meter": "4/4",
+    "structure": "Through-composed",
+    "bars": 64,
+    "rule": "No crash cymbals anywhere in the song.",
+    "layer": "Hummed vocal melody before any harmony exists",
+    "tonal": "D♭ dorian",
+    "groove": "Left Foot Homework"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-07"
+  },
+  "2027-02-08": {
+   "date": "2027-02-08",
+   "day": "Monday, February 8, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Boom Bap Biscuit",
+   "text": "Learn this one: Boom Bap Biscuit. 90 BPM, 4/4. The kick pair across beat 3 is the hook. Leave the rest alone.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - - - - o - - - - - - - o - - - |\nKK | o - - - - - - o o - - - - - o - |",
+   "groove": {
+    "name": "Boom Bap Biscuit",
+    "meter": "4/4",
+    "bpm": 90
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-08"
+  },
+  "2027-02-09": {
+   "date": "2027-02-09",
+   "day": "Tuesday, February 9, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "The kick pattern never changes, start to finish.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: The kick pattern never changes, start to finish.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-09"
+  },
+  "2027-02-10": {
+   "date": "2027-02-10",
+   "day": "Wednesday, February 10, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Jazz fusion, 113 BPM in 5/4",
+   "text": "Write one today: Jazz fusion at 113 BPM in 5/4. Feel: broken time, ride carries it, snare converses. Structure: Crescendo, 80 bars. Groove rule: Build density every 8 bars, then drop out at the peak. Next layer: Synth bass in Ableton, played in from the pads. Tonal seed: F minor. Starting groove: Five Dollar Fill. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a 5 e & a\nHH | x - x - x - x - x - x - x - x - x - x - |\nSN | - - - - o - - - - - - - o - - - o - - - |\nKK | o - - o - - o - - - o - - o - - - - - - |",
+   "roll": {
+    "style": "Jazz fusion",
+    "bpm": 113,
+    "meter": "5/4",
+    "structure": "Crescendo",
+    "bars": 80,
+    "rule": "Build density every 8 bars, then drop out at the peak.",
+    "layer": "Synth bass in Ableton, played in from the pads",
+    "tonal": "F minor",
+    "groove": "Five Dollar Fill"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-10"
+  },
+  "2027-02-11": {
+   "date": "2027-02-11",
+   "day": "Thursday, February 11, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Ghost Town",
+   "text": "Learn this one: Ghost Town. 94 BPM, 4/4. Six ghost notes a bar. The kick starts out in threes underneath.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - g - g o - - g - g - g o - g - |\nKK | o - - o - - o - - - o - - - - - |",
+   "groove": {
+    "name": "Ghost Town",
+    "meter": "4/4",
+    "bpm": 94
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-11"
+  },
+  "2027-02-12": {
+   "date": "2027-02-12",
+   "day": "Friday, February 12, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Ghost notes carry the pulse. Backbeat is optional.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Ghost notes carry the pulse. Backbeat is optional.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-12"
+  },
+  "2027-02-13": {
+   "date": "2027-02-13",
+   "day": "Saturday, February 13, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Math rock, 173 BPM in 5/4",
+   "text": "Write one today: Math rock at 173 BPM in 5/4. Feel: angular, hits over grooves, unison stabs. Structure: Long intro, 84 bars. Groove rule: Nothing on beat 1 after the intro. Next layer: Bass writing a counter-rhythm against the kick. Tonal seed: G minor. Starting groove: Five Dollar Fill. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a 5 e & a\nHH | x - x - x - x - x - x - x - x - x - x - |\nSN | - - - - o - - - - - - - o - - - o - - - |\nKK | o - - o - - o - - - o - - o - - - - - - |",
+   "roll": {
+    "style": "Math rock",
+    "bpm": 173,
+    "meter": "5/4",
+    "structure": "Long intro",
+    "bars": 84,
+    "rule": "Nothing on beat 1 after the intro.",
+    "layer": "Bass writing a counter-rhythm against the kick",
+    "tonal": "G minor",
+    "groove": "Five Dollar Fill"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-13"
+  },
+  "2027-02-14": {
+   "date": "2027-02-14",
+   "day": "Sunday, February 14, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Second Thoughts",
+   "text": "Learn this one: Second Thoughts. 96 BPM, 3/4. Backbeat on 2 only, with two ghosts after it. The kick takes beat 3, and the open hat on the and of 3 turns the bar over.",
+   "grid": "     1 e & a 2 e & a 3 e & a\nHH | x - x - x - x - x - O - |\nSN | - - - - o - - g - g - - |\nKK | o - - o - - - - o - - - |",
+   "groove": {
+    "name": "Second Thoughts",
+    "meter": "3/4",
+    "bpm": 96
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-14"
+  },
+  "2027-02-15": {
+   "date": "2027-02-15",
+   "day": "Monday, February 15, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Every section ends on a hit nobody expects.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Every section ends on a hit nobody expects.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-15"
+  },
+  "2027-02-16": {
+   "date": "2027-02-16",
+   "day": "Tuesday, February 16, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Ambient / rubato, 64 BPM in free time",
+   "text": "Write one today: Ambient / rubato at 64 BPM in free time. Feel: no click, mallets, cymbals as pads. Structure: Palindrome, 64 bars. Groove rule: The kick pattern never changes, start to finish. Next layer: Sampled texture chopped to the drum grid. Tonal seed: E♭ mixolydian.",
+   "roll": {
+    "style": "Ambient / rubato",
+    "bpm": 64,
+    "meter": "free",
+    "structure": "Palindrome",
+    "bars": 64,
+    "rule": "The kick pattern never changes, start to finish.",
+    "layer": "Sampled texture chopped to the drum grid",
+    "tonal": "E♭ mixolydian",
+    "groove": null
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-16"
+  },
+  "2027-02-17": {
+   "date": "2027-02-17",
+   "day": "Wednesday, February 17, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Waltz With A Limp",
+   "text": "Learn this one: Waltz With A Limp. 72 BPM, 6/8. One backbeat, on 4. The kick on 6 pulls you around the corner.",
+   "grid": "     1 & 2 & 3 & 4 & 5 & 6 &\nHH | x - x - x - x - x - x - |\nSN | - - - - - - o - - - - - |\nKK | o - - - o - - - - - o - |",
+   "groove": {
+    "name": "Waltz With A Limp",
+    "meter": "6/8",
+    "bpm": 72
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-17"
+  },
+  "2027-02-18": {
+   "date": "2027-02-18",
+   "day": "Thursday, February 18, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Build density every 8 bars, then drop out at the peak.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Build density every 8 bars, then drop out at the peak.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-18"
+  },
+  "2027-02-19": {
+   "date": "2027-02-19",
+   "day": "Friday, February 19, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Bossa / samba, 119 BPM in 2/4",
+   "text": "Write one today: Bossa / samba at 119 BPM in 2/4. Feel: rim click, feet doing the talking. Structure: Two-part suite, 76 bars. Groove rule: Nothing on beat 1 after the intro. Next layer: One clean guitar, arpeggios only, no chords. Tonal seed: E minor. Starting groove: Driveway Samba. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a\nHH | x - x x x - x x |\nSN | - - o - - o - o |\nKK | o - - o o - - o |",
+   "roll": {
+    "style": "Bossa / samba",
+    "bpm": 119,
+    "meter": "2/4",
+    "structure": "Two-part suite",
+    "bars": 76,
+    "rule": "Nothing on beat 1 after the intro.",
+    "layer": "One clean guitar, arpeggios only, no chords",
+    "tonal": "E minor",
+    "groove": "Driveway Samba"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-19"
+  },
+  "2027-02-20": {
+   "date": "2027-02-20",
+   "day": "Saturday, February 20, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Seven Dwarfs",
+   "text": "Learn this one: Seven Dwarfs. 120 BPM, 7/8, counted 2+2+3. Count it 1-2, 1-2, 1-2-3. The last snare sets up the next bar.",
+   "grid": "     1 & 2 & 3 & 4 & 5 & 6 & 7 &\nHH | x - x - x - x - x - x - x - |\nSN | - - - - o - - - - - - - o - |\nKK | o - - o - - - - o - o - - - |",
+   "groove": {
+    "name": "Seven Dwarfs",
+    "meter": "7/8, counted 2+2+3",
+    "bpm": 120
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-20"
+  },
+  "2027-02-21": {
+   "date": "2027-02-21",
+   "day": "Sunday, February 21, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Nothing on beat 1 after the intro.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Nothing on beat 1 after the intro.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-21"
+  },
+  "2027-02-22": {
+   "date": "2027-02-22",
+   "day": "Monday, February 22, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Math rock, 150 BPM in 11/8",
+   "text": "Write one today: Math rock at 150 BPM in 11/8. Feel: angular, hits over grooves, unison stabs. Structure: Long intro, 84 bars. Groove rule: Toms carry the backbeat. No snare until the last section. Next layer: Bass writing a counter-rhythm against the kick. Tonal seed: B major. Starting groove: Elevenses. Where it breaks the rule, the rule wins.",
+   "grid": "     1 2 3 1 2 3 1 2 3 1 2\nHH | x x x x x x x x x x x |\nSN | - - - o - - - - - o - |\nKK | o - - - - o o - - - - |",
+   "roll": {
+    "style": "Math rock",
+    "bpm": 150,
+    "meter": "11/8",
+    "structure": "Long intro",
+    "bars": 84,
+    "rule": "Toms carry the backbeat. No snare until the last section.",
+    "layer": "Bass writing a counter-rhythm against the kick",
+    "tonal": "B major",
+    "groove": "Elevenses"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-22"
+  },
+  "2027-02-23": {
+   "date": "2027-02-23",
+   "day": "Tuesday, February 23, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Limp",
+   "text": "Learn this one: Limp. 92 BPM, 15/16. A bar of 4/4 with the last sixteenth cut off. It sounds like a skip in the record.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e &\nHH | x - x - x - x - x - x - x - x |\nSN | - - - - o - - - - - - - o - - |\nKK | o - - o - - o - - - o - - - - |",
+   "groove": {
+    "name": "Limp",
+    "meter": "15/16",
+    "bpm": 92
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-23"
+  },
+  "2027-02-24": {
+   "date": "2027-02-24",
+   "day": "Wednesday, February 24, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Snare lands anywhere except beat 3.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Snare lands anywhere except beat 3.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-24"
+  },
+  "2027-02-25": {
+   "date": "2027-02-25",
+   "day": "Thursday, February 25, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Midwest emo, 164 BPM in 4/4",
+   "text": "Write one today: Midwest emo at 164 BPM in 4/4. Feel: open hats, ride edge, let the guitar breathe. Structure: Through-composed, 64 bars. Groove rule: The pattern is 3 bars long inside a 4-bar feel. Next layer: Vocals with no words yet, just vowels and phrasing. Tonal seed: D♭ phrygian. Starting groove: Trap Door. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x x x x x x x x x x x x x x x x |\nSN | - - - - - - - - o - - - - - - - |\nKK | o - - - - - o - - - - - - - o - |",
+   "roll": {
+    "style": "Midwest emo",
+    "bpm": 164,
+    "meter": "4/4",
+    "structure": "Through-composed",
+    "bars": 64,
+    "rule": "The pattern is 3 bars long inside a 4-bar feel.",
+    "layer": "Vocals with no words yet, just vowels and phrasing",
+    "tonal": "D♭ phrygian",
+    "groove": "Trap Door"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-25"
+  },
+  "2027-02-26": {
+   "date": "2027-02-26",
+   "day": "Friday, February 26, 2027",
+   "kind": "groove",
+   "label": "Groove to learn",
+   "title": "Head Nod",
+   "text": "Learn this one: Head Nod. 88 BPM, 4/4. Two quick kicks to start the bar. Open hat on the and of 4.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - O - |\nSN | - - - - o - - g - - - - o - - - |\nKK | o o - - - - - o - - o - - - - - |",
+   "groove": {
+    "name": "Head Nod",
+    "meter": "4/4",
+    "bpm": 88
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-26"
+  },
+  "2027-02-27": {
+   "date": "2027-02-27",
+   "day": "Saturday, February 27, 2027",
+   "kind": "rule",
+   "label": "Technique",
+   "title": "Half-time the loudest section instead of doubling it.",
+   "text": "Technique for today. Pick a song or a groove you already know and play it by this rule: Half-time the loudest section instead of doubling it.",
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-27"
+  },
+  "2027-02-28": {
+   "date": "2027-02-28",
+   "day": "Sunday, February 28, 2027",
+   "kind": "prompt",
+   "label": "Songwriting prompt",
+   "title": "Afrobeat, 114 BPM in 4/4",
+   "text": "Write one today: Afrobeat at 114 BPM in 4/4. Feel: clave-anchored, shaker in your head. Structure: AABA, 64 bars. Groove rule: Snare lands anywhere except beat 3. Next layer: Synth bass in Ableton, played in from the pads. Tonal seed: A mixolydian. Starting groove: Boom Bap Biscuit. Where it breaks the rule, the rule wins.",
+   "grid": "     1 e & a 2 e & a 3 e & a 4 e & a\nHH | x - x - x - x - x - x - x - x - |\nSN | - - - - o - - - - - - - o - - - |\nKK | o - - - - - - o o - - - - - o - |",
+   "roll": {
+    "style": "Afrobeat",
+    "bpm": 114,
+    "meter": "4/4",
+    "structure": "AABA",
+    "bars": 64,
+    "rule": "Snare lands anywhere except beat 3.",
+    "layer": "Synth bass in Ableton, played in from the pads",
+    "tonal": "A mixolydian",
+    "groove": "Boom Bap Biscuit"
+   },
+   "url": "https://grantphillips.studio/bones/?daily=2027-02-28"
+  }
+ }
+}
